@@ -15,6 +15,7 @@
   const canvas=$('#drawing-canvas'),ctx=canvas.getContext('2d'),wrap=$('.canvas-wrap');
   const committed=document.createElement('canvas'),committedContext=committed.getContext('2d');
   let strokes=[],current=null,cssWidth=1,cssHeight=1;
+  let captureBusy=false,captureURL='',captureTimer=0,captureGeneration=0;
   const pencilPatterns=new Map();
 
   function instrument(kind){
@@ -116,6 +117,7 @@
   function redraw(){
     ctx.clearRect(0,0,cssWidth,cssHeight);if(committed.width&&committed.height)ctx.drawImage(committed,0,0,cssWidth,cssHeight);if(current)drawStroke(current);
     $('.canvas-invitation').classList.toggle('hidden',strokes.length>0||!!current);$('#undo').disabled=strokes.length===0;
+    $('#capture-doodle').disabled=captureBusy||!strokes.some(stroke=>stroke.tool!=='eraser');
   }
   function rebuild(){committedContext.clearRect(0,0,cssWidth,cssHeight);strokes.forEach(stroke=>drawStroke(stroke,committedContext));redraw();}
   function resizeCanvas(){
@@ -146,6 +148,64 @@
   $('#undo').addEventListener('click',undo);
   $('#clear').addEventListener('click',()=>{strokes=[];current=null;rebuild();$('#status').textContent='Canvas cleared. Start something new.';});
   document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='z'&&document.activeElement?.closest('.drawing-window')){event.preventDefault();undo();}});
-  addEventListener('pagehide',()=>{cancelAnimationFrame(drawingFrame);strokes=[];current=null;rebuild();closePopovers();});
+  // Snapshot only this transparent ink canvas; the page and other visitors'
+  // drawings never leave this browser. Composite paper before the ink so eraser
+  // marks stay white and translucent highlighter keeps its intended appearance.
+  function polaroidSnapshot(){
+    const photo=Math.min(1200,Math.max(640,canvas.width));
+    const border=Math.round(photo*.055),caption=Math.round(photo*.19);
+    const image=document.createElement('canvas');image.width=photo+border*2;image.height=photo+border+caption;
+    const g=image.getContext('2d');
+    g.fillStyle='#fffdf6';g.fillRect(0,0,image.width,image.height);
+    g.save();g.translate(border,border);g.fillStyle='#ffffff';g.fillRect(0,0,photo,photo);
+    const scale=photo/cssWidth,paper=$('#paper-style').value;
+    if(paper==='ruled'){
+      g.strokeStyle='#dedfe5';g.lineWidth=Math.max(.7,scale);
+      for(let y=31.5*scale;y<photo;y+=32*scale){g.beginPath();g.moveTo(0,y);g.lineTo(photo,y);g.stroke();}
+    }else if(paper==='dots'){
+      g.fillStyle='#d2d0c6';
+      for(let y=12*scale;y<photo;y+=24*scale)for(let x=12*scale;x<photo;x+=24*scale){g.beginPath();g.arc(x,y,Math.max(.7,scale),0,Math.PI*2);g.fill();}
+    }
+    g.drawImage(canvas,0,0,photo,photo);g.restore();
+    g.strokeStyle='#e7e3d8';g.lineWidth=1;g.strokeRect(border-.5,border-.5,photo+1,photo+1);
+    const middle=border+photo+caption*.43;
+    g.fillStyle='#29271f';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(photo*.066)}px Caveat, cursive`;g.fillText('Made by me.',image.width/2,middle);
+    g.fillStyle='#a69048';g.font=`500 ${Math.round(photo*.018)}px "DM Sans", sans-serif`;g.fillText('A LITTLE IMAGINATION · DOODLE KABRA',image.width/2,middle+photo*.064);
+    return image;
+  }
+  function resetCaptureFeedback(){
+    clearTimeout(captureTimer);wrap.classList.remove('camera-flash');
+    const preview=$('.capture-preview');preview.hidden=true;preview.classList.remove('developing');preview.querySelector('img').removeAttribute('src');
+  }
+  const captureButton=$('#capture-doodle'),download=$('#capture-download');
+  captureButton.addEventListener('click',()=>{
+    if(captureBusy||captureButton.disabled)return;
+    closePopovers();resetCaptureFeedback();captureBusy=true;captureButton.disabled=true;
+    const generation=++captureGeneration;
+    const result=$('.capture-result'),message=$('#capture-status');result.hidden=false;download.hidden=true;
+    message.textContent='Framing your little masterpiece…';
+    // Brief, local camera feedback only. Reduced motion skips the flash.
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)wrap.classList.add('camera-flash');
+    try{
+      polaroidSnapshot().toBlob(blob=>{
+        if(generation!==captureGeneration)return;
+        captureBusy=false;redraw();
+        if(!blob){resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';return;}
+        if(captureURL)URL.revokeObjectURL(captureURL);
+        captureURL=URL.createObjectURL(blob);
+        const filename=`my-doodle-polaroid-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;
+        download.href=captureURL;download.download=filename;download.hidden=false;
+        const preview=$('.capture-preview');preview.querySelector('img').src=captureURL;preview.hidden=false;preview.classList.add('developing');
+        download.click();
+        message.textContent='Your Polaroid is ready. Check your downloads, or tap below to save it.';
+        captureTimer=setTimeout(resetCaptureFeedback,2200);
+      },'image/png');
+    }catch(error){captureBusy=false;redraw();resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';}
+  });
+  function clearCapture(){
+    captureGeneration++;captureBusy=false;resetCaptureFeedback();
+    if(captureURL)URL.revokeObjectURL(captureURL);captureURL='';download.removeAttribute('href');download.hidden=true;$('.capture-result').hidden=true;
+  }
+  addEventListener('pagehide',()=>{clearCapture();cancelAnimationFrame(drawingFrame);strokes=[];current=null;rebuild();closePopovers();});
   selectTool('pen');
 })();
