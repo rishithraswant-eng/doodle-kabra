@@ -64,7 +64,7 @@
     const row=document.createElement('div');row.className='polaroid-row';
     const button=document.createElement('button');button.className='polaroid';button.style.setProperty('--tilt',`${[-5,5,-3,4,-4][i]}deg`);
     button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${title}: show description`);
-    button.innerHTML=`<span class="fairy-wire" aria-hidden="true">${Array.from({length:8},(_,j)=>`<i style="--x:${j*14}%"></i>`).join('')}</span><span class="polaroid-inner"><span class="polaroid-face polaroid-front"><span class="tape" aria-hidden="true"></span><span class="photo-blank has-photo" style="display:block"><img class="work-photo" src="assets/${photo}" alt="${alt}" width="600" height="600" loading="lazy" decoding="async" style="object-position:${position}"></span><span class="polaroid-label"><h3>${title}</h3><img class="mini-mascot" src="assets/mascot.png" alt="" width="43" height="60" loading="lazy"></span></span><span class="polaroid-face polaroid-back" aria-hidden="true"><h3>${title}</h3><p>${description}</p><span class="flip-hint">tap to turn back ↶</span></span></span>`;
+    button.innerHTML=`<span class="fairy-wire" aria-hidden="true">${Array.from({length:8},(_,j)=>`<i style="--x:${j*14}%"></i>`).join('')}</span><span class="polaroid-inner"><span class="polaroid-face polaroid-front"><span class="tape" aria-hidden="true"></span><span class="photo-blank has-photo" style="display:block"><img class="work-photo" src="assets/${photo}" alt="${alt}" width="600" height="600" loading="lazy" decoding="async" style="object-position:${position}"></span><span class="polaroid-label"><h3>${title}</h3><img class="mini-mascot" src="assets/mascot.webp" alt="" width="43" height="60" loading="lazy"></span></span><span class="polaroid-face polaroid-back" aria-hidden="true"><h3>${title}</h3><p>${description}</p><span class="flip-hint">tap to turn back ↶</span></span></span>`;
     button.addEventListener('click',()=>{const flipped=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(flipped));button.setAttribute('aria-label',`${title}: ${flipped?'show photo':'show description'}`);button.querySelector('.polaroid-front').setAttribute('aria-hidden',String(flipped));button.querySelector('.polaroid-back').setAttribute('aria-hidden',String(!flipped));});
     row.append(button);$('#polaroids').append(row);
   });
@@ -113,13 +113,30 @@
   new ResizeObserver(layoutPath).observe(journey);
   const film=$('#doodle-film');
   let filmVisible=false;
+  function loadFilm(){const source=film.querySelector('source');if(source.dataset.src&&!source.getAttribute('src')){source.src=source.dataset.src;film.load();}}
+
   film.defaultMuted=true;film.muted=true;film.defaultPlaybackRate=1;film.playbackRate=1;
   function syncFilmPlayback(){
-    if(filmVisible&&!document.hidden&&!reduced.matches)film.play().catch(()=>{});
+    if(filmVisible&&!document.hidden&&!reduced.matches){loadFilm();film.play().catch(()=>{});}
     else film.pause();
   }
   film.addEventListener('loadedmetadata',()=>{film.playbackRate=1;syncFilmPlayback();});
-  new IntersectionObserver(entries=>{filmVisible=entries[0].isIntersecting;syncFilmPlayback();},{threshold:.05}).observe(film);
+  // Use the section bounds as well as intersection notifications: browsers can
+  // defer notifications for a video with no source during an anchor jump.
+  let filmFrame=0;
+  function updateFilmVisibility(){
+    filmFrame=0;
+    const r=film.parentElement.getBoundingClientRect();
+    if(r.top<innerHeight+300&&r.bottom>-300)loadFilm();
+    const next=r.top<innerHeight&&r.bottom>0;
+    if(next!==filmVisible){filmVisible=next;syncFilmPlayback();}
+  }
+  function scheduleFilmVisibility(){if(!filmFrame)filmFrame=requestAnimationFrame(updateFilmVisibility);}
+  new IntersectionObserver(scheduleFilmVisibility,{rootMargin:'300px'}).observe(film.parentElement);
+  addEventListener('scroll',scheduleFilmVisibility,{passive:true});
+  addEventListener('resize',scheduleFilmVisibility,{passive:true});
+  addEventListener('pageshow',scheduleFilmVisibility);
+  scheduleFilmVisibility();
   document.addEventListener('visibilitychange',syncFilmPlayback);
   reduced.addEventListener('change',syncFilmPlayback);
   const navObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){document.querySelectorAll('.nav-links a').forEach(a=>{const active=a.hash===`#${entry.target.id}`;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}}, {rootMargin:'-20% 0px -50% 0px'});
