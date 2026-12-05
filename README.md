@@ -5,6 +5,7 @@ A responsive portfolio for Doodle Kabra, built with HTML, CSS, and vanilla JavaS
 ## Included
 
 - Mascot-and-tree landing page with pencil intro and interactive golden leaves
+- Dedicated Work page with opposing project and brand placeholder shelves
 - Service polaroids with project photos and a scroll-driven paper plane
 - Drawing studio with pen, pencil, marker, highlighter, eraser, and width controls
 - Browser-only Polaroid PNG capture with camera feedback and a local download link; no uploads or database
