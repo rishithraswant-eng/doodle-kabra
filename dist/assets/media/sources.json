@@ -1,0 +1,29 @@
+{
+  "verified": "2026-12-05",
+  "features": [
+    {
+      "publication": "Deccan Chronicle",
+      "title": "Telling Stories, One Doodle At A Time",
+      "year": "2025",
+      "article": "https://www.deccanchronicle.com/tabloid/hyderabad-chronicle/telling-stories-one-doodle-at-a-time-1891067",
+      "asset": "deccan-chronicle.png",
+      "logo": "https://www.deccanchronicle.com/images/logo.png?v=1"
+    },
+    {
+      "publication": "The New Indian Express",
+      "title": "Atul Kabra: Etching memories with his pen",
+      "year": "2022",
+      "article": "https://www.newindianexpress.com/cities/hyderabad/2022/Aug/10/atul-kabra-etching-memories-with-his-pen-2486256.html",
+      "asset": "new-indian-express.png",
+      "logo": "https://media.newindianexpress.com/newindianexpress/2026-07-08/scwv36y2/TNIE-logo-light-mode.png"
+    },
+    {
+      "publication": "YourStory",
+      "title": "Meet the artist who will transform your best memories into unique doodles",
+      "year": "2021",
+      "article": "https://yourstory.com/weekender/artist-who-will-transform-your-best-memories-into-doodles-atul-kabra",
+      "asset": "yourstory.svg",
+      "logo": "https://images.yourstory.com/cs/images/homepage/footerV3_YS_black.svg"
+    }
+  ]
+}
