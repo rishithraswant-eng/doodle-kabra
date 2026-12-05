@@ -51,3 +51,13 @@ html.motion-lite .doodle-panel{mask-image:none;-webkit-mask-image:none;opacity:.
 @media(prefers-reduced-motion:reduce){#leaf-rest{display:block}}
 
 .intro-running #leaf-rest{opacity:0}
+
+/* The cue is part of the existing flip button, so tapping the note flips it too. */
+.flip-prompt{position:absolute;top:64%;right:-117px;width:100px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:Caveat,cursive;font-size:29px;line-height:1;color:#98700b;transform:rotate(-7deg);transition:transform .2s ease,color .2s ease;pointer-events:auto}
+.flip-prompt-label{padding:3px 8px;background:var(--bg);border-radius:50%;white-space:nowrap}.flip-prompt svg{display:block;width:75px;height:35px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.polaroid-row:nth-child(even) .flip-prompt{right:auto;left:-117px;transform:rotate(7deg)}.polaroid-row:nth-child(even) .flip-prompt svg{transform:scaleX(-1)}
+.polaroid:focus-visible .flip-prompt,.polaroid[aria-pressed=true] .flip-prompt{color:#bf8c00}.polaroid:focus-visible .flip-prompt-label{text-decoration:underline;text-underline-offset:4px}
+html[data-theme=dark] .flip-prompt{color:#ffdc2e}html[data-theme=dark] .polaroid[aria-pressed=true] .flip-prompt{color:#fff394}
+@media(hover:hover){.polaroid:hover .flip-prompt{transform:translateX(-4px) rotate(-3deg)}.polaroid-row:nth-child(even) .polaroid:hover .flip-prompt{transform:translateX(4px) rotate(3deg)}}
+@media(max-width:760px){.flip-prompt,.polaroid-row:nth-child(even) .flip-prompt{top:auto;bottom:-47px;left:9px;right:auto;width:auto;flex-direction:row;gap:3px;font-size:25px;transform:rotate(-3deg)}.flip-prompt svg,.polaroid-row:nth-child(even) .flip-prompt svg{width:55px;height:29px;transform:rotate(27deg)}.flip-prompt-label{padding:3px 7px}.polaroid-row:nth-child(even) .flip-prompt{left:auto;right:9px}.polaroid-row:nth-child(even) .polaroid:hover .flip-prompt{transform:translateY(-2px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.flip-prompt,.flip-prompt svg{transition:none}.polaroid:hover .flip-prompt,.polaroid-row:nth-child(even) .polaroid:hover .flip-prompt{transform:none}}
