@@ -13,6 +13,8 @@ A responsive portfolio for Doodle Kabra, built with HTML, CSS, and vanilla JavaS
 - Scratch-to-reveal quote card with a new quote on reset
 - Full-screen looping studio video and Instagram/LinkedIn links
 - Separate About page, light/dark themes, and a Commission navigation placeholder
+- Glass newsletter signup dialog with Kit double opt-in, an inline homepage invitation, and a persistent launcher
+- `/dispatch` prototype e-newspaper with sourced archive stories; see `newsletter/README.md` for the sending workflow
 
 ## Preview locally
 
