@@ -151,12 +151,17 @@
   // Snapshot only this transparent ink canvas; the page and other visitors'
   // drawings never leave this browser. Composite paper before the ink so eraser
   // marks stay white and translucent highlighter keeps its intended appearance.
-  function polaroidSnapshot(){
+  const polaroidMascot=new Image();
+  async function polaroidSnapshot(){
+    // Decode the same-origin transparent mascot before exporting so every saved
+    // PNG includes it, even on a first visit with an empty browser cache.
+    if(!polaroidMascot.src)polaroidMascot.src='assets/mascot.webp';
+    await polaroidMascot.decode();
     const photo=Math.min(1200,Math.max(640,canvas.width));
     const border=Math.round(photo*.055),caption=Math.round(photo*.19);
     const image=document.createElement('canvas');image.width=photo+border*2;image.height=photo+border+caption;
     const g=image.getContext('2d');
-    g.fillStyle='#fffdf6';g.fillRect(0,0,image.width,image.height);
+    g.fillStyle='#111110';g.fillRect(0,0,image.width,image.height);
     g.save();g.translate(border,border);g.fillStyle='#ffffff';g.fillRect(0,0,photo,photo);
     const scale=photo/cssWidth,paper=$('#paper-style').value;
     if(paper==='ruled'){
@@ -167,10 +172,13 @@
       for(let y=12*scale;y<photo;y+=24*scale)for(let x=12*scale;x<photo;x+=24*scale){g.beginPath();g.arc(x,y,Math.max(.7,scale),0,Math.PI*2);g.fill();}
     }
     g.drawImage(canvas,0,0,photo,photo);g.restore();
-    g.strokeStyle='#e7e3d8';g.lineWidth=1;g.strokeRect(border-.5,border-.5,photo+1,photo+1);
-    const middle=border+photo+caption*.43;
-    g.fillStyle='#29271f';g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(photo*.066)}px Caveat, cursive`;g.fillText('Made by me.',image.width/2,middle);
-    g.fillStyle='#a69048';g.font=`500 ${Math.round(photo*.018)}px "DM Sans", sans-serif`;g.fillText('A LITTLE IMAGINATION · DOODLE KABRA',image.width/2,middle+photo*.064);
+    g.strokeStyle='#393934';g.lineWidth=1;g.strokeRect(border-.5,border-.5,photo+1,photo+1);
+    const footerTop=border+photo,mascotHeight=caption*.88;
+    const mascotWidth=mascotHeight*polaroidMascot.naturalWidth/polaroidMascot.naturalHeight;
+    g.drawImage(polaroidMascot,image.width-border-mascotWidth,footerTop+(caption-mascotHeight)/2,mascotWidth,mascotHeight);
+    g.fillStyle='#fffdf6';g.textAlign='left';g.textBaseline='middle';
+    g.font=`${Math.round(photo*.066)}px Caveat, cursive`;
+    g.fillText('made by me',border,footerTop+caption*.52,photo-mascotWidth-border);
     return image;
   }
   function resetCaptureFeedback(){
@@ -178,7 +186,7 @@
     const preview=$('.capture-preview');preview.hidden=true;preview.classList.remove('developing');preview.querySelector('img').removeAttribute('src');
   }
   const captureButton=$('#capture-doodle'),download=$('#capture-download');
-  captureButton.addEventListener('click',()=>{
+  captureButton.addEventListener('click',async()=>{
     if(captureBusy||captureButton.disabled)return;
     closePopovers();resetCaptureFeedback();captureBusy=true;captureButton.disabled=true;
     const generation=++captureGeneration;
@@ -187,7 +195,9 @@
     // Brief, local camera feedback only. Reduced motion skips the flash.
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)wrap.classList.add('camera-flash');
     try{
-      polaroidSnapshot().toBlob(blob=>{
+      const snapshot=await polaroidSnapshot();
+      if(generation!==captureGeneration)return;
+      snapshot.toBlob(blob=>{
         if(generation!==captureGeneration)return;
         captureBusy=false;redraw();
         if(!blob){resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';return;}
@@ -200,7 +210,7 @@
         message.textContent='Your Polaroid is ready. Check your downloads, or tap below to save it.';
         captureTimer=setTimeout(resetCaptureFeedback,2200);
       },'image/png');
-    }catch(error){captureBusy=false;redraw();resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';}
+    }catch(error){if(generation!==captureGeneration)return;captureBusy=false;redraw();resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';}
   });
   function clearCapture(){
     captureGeneration++;captureBusy=false;resetCaptureFeedback();
