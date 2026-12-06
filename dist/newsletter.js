@@ -15,7 +15,7 @@
   dialog.innerHTML = `<button type="button" class="dispatch-close" aria-label="Close newsletter signup">×</button>
     <div class="dispatch-illustration" aria-hidden="true"><div class="dispatch-mini-paper"><span>THE DOODLE DISPATCH</span><b>A little good mail.</b><i>✳ &nbsp; stories worth scribbling about</i><div></div></div><img src="assets/mascot-person.webp" alt="" width="660" height="900"></div>
     <div class="dispatch-copy"><span class="dispatch-eyebrow">FROM OUR SKETCHBOOK TO YOUR INBOX</span><h2 id="dispatch-title">A little more<br><em>imagination.</em></h2>
-    <p>Studio stories, creative collaborations & a tiny doodle break. One little newspaper, once a month.</p>
+    <p>Your first newspaper, straight to your inbox. Studio stories, creative collaborations & a doodle break—then a fresh issue each month.</p>
     <a class="dispatch-preview" href="dispatch.html">Peek inside the first issue <span aria-hidden="true">↗</span></a>
     <div id="dispatch-form" class="dispatch-form"><p class="dispatch-loading" role="status">Opening the sketchbook…</p></div>
     <p class="dispatch-consent">By subscribing, you agree to receive The Doodle Dispatch by email. You’re subscribed as soon as you sign up. Unsubscribe whenever you like.</p>

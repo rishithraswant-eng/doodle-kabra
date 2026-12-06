@@ -12,6 +12,6 @@ const content = email.slice(email.indexOf('<table'),email.lastIndexOf('</table>'
 fs.writeFileSync('newsletter/issue-00-kit-block.html', content);
 for (const filename of ['index.html','about.html','work.html','dispatch.html']) {
   const p='dist/'+filename;
-  fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('newsletter.js?v=dispatch-20','newsletter.js?v=dispatch-single-21'));
+  fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('newsletter.js?v=dispatch-20','newsletter.js?v=dispatch-auto-22'));
 }
 console.log('Updated single opt-in copy and full newspaper HTML.');

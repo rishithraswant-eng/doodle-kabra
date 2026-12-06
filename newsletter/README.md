@@ -3,7 +3,7 @@
 The website's newsletter dialog loads Kit's native form `754275ff21` only when opened.
 Public share URL: https://rishith-raswant.kit.com/754275ff21
 
-Subscribers are managed in Rishith's Kit test account, not in a website database. At the user's request, single opt-in is now enabled: confirmation emails are off and new signups are auto-confirmed. Keep Kit's unsubscribe links and mandatory branding in all emails.
+Subscribers are managed in Rishith's Kit test account, not in a website database. Single opt-in is enabled through Auto-confirm new subscribers. Kit's form email is ON and repurposed as an automatic welcome/first-issue email. Do not turn that email off: it would stop automatic first-issue delivery. Keep Kit's unsubscribe links and mandatory branding in all emails.
 
 The invitation appears after 25 seconds AND scrolling at least 80% of one screen, avoiding the initial animation and focused drawing controls. The floating button and homepage invitation open it manually. A dismissal is remembered on that browser for seven days. A successful form submission suppresses future automatic prompts. Only this preference is stored locally; email addresses are not stored in browser storage.
 
@@ -12,6 +12,8 @@ The invitation appears after 25 seconds AND scrolling at least 80% of one screen
 Run `node update-dispatch.cjs` to rebuild the newspaper, `issue-00-email.html`, and `issue-00-kit-block.html`. Paste the block file as source in a native Kit HTML block (type `/`, choose HTML block, activate Edit with Enter, paste into the HTML source modal, Save). Do not paste source into the ordinary email body or send it as a file attachment. Kit supplies its actual unsubscribe and address footer. Publishing a web issue does not automatically schedule an email.
 
 Monthly delivery uses a new Kit Broadcast for each approved issue, targeting confirmed subscribers of this specific form. Review audience and content, then send or schedule it. No recurring generic bot or paid automation sequence has been enabled. Before client launch, migrate the form to the client's Kit account and authenticate their sending domain. Current personal-Gmail tests landed in Spam; inbox placement is not guaranteed.
+
+New subscribers receive the current prototype automatically once via Kit's native form email. Existing subscribers do not automatically receive old broadcasts or re-trigger a first-time welcome by submitting the same address again. Resend to a specific existing subscriber only when authorized. Update the welcome issue when a new approved edition is ready; monthly broadcasts remain a separate editorial action.
 
 ## Test checklist
 
@@ -49,3 +51,13 @@ Initial sending tests: [primary test address] confirmed and received a real broa
 - Desktop and mobile previews rendered the full HTML; the portfolio photo, mascot, and Kit footer image loaded. The portfolio photo scaled from 560px on desktop to approximately 267px in Kit's mobile preview.
 - Broadcast audience was restricted to two exact authorized test email addresses joined with ANY/OR, with no all-subscribers condition. The final review and send-success dialog showed exactly two recipients. Unrelated subscribers and the fresh alias were excluded.
 - Kit's secondary-test-recipient timeline reported Delivered, Opened, and Clicked for the full newspaper broadcast. Open/click tracking is only Kit's reported signal and does not prove human engagement or Inbox placement.
+
+## Automatic first-issue fix, 6 December 2026
+
+- A user reported that a new signup had not received the newspaper. Cause: the earlier implementation collected subscribers and sent test broadcasts, but did not connect an automatic first-issue email.
+- Kit form settings now have BOTH Send confirmation email and Auto-confirm new subscribers checked. This retains single opt-in while using the form's native once-per-new-subscriber message to deliver the full illustrated newspaper automatically. No paid sequence or external bot is required for this first-issue send.
+- Subject: “Welcome to The Doodle Dispatch — your first newspaper”. The default confirmation request was removed and replaced with a native HTML block containing the complete newspaper plus a welcome introduction.
+- Kit's source editor requires its built-in confirmation-link block even with auto-confirm on. That visible optional button is labelled “View newspaper online” and its redirect goes to the public `/dispatch` page. No click is required to activate the subscriber or read the newspaper in the email.
+- Success copy: “You're in! Your first Doodle Dispatch is on its way. Check your inbox. No confirmation click needed.” Kit's public embed can take a few minutes to refresh its cached wording.
+- A fresh alias belonging to an authorized test inbox was submitted through the live website. Kit immediately showed Confirmed, automatically recorded the welcome email, and reported Delivered (with an Opened event). No manual preview or broadcast send was used for that test, and no confirmation link was clicked.
+- The user elected to perform their own next inbox test. No catch-up email was sent to any unidentified subscriber.
