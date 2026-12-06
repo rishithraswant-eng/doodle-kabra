@@ -1,10 +1,13 @@
 # Commission enquiries and capture signup
 
-- Commission enquiries use `/api/commission`, forwarding through FormSubmit. Set `COMMISSION_TO_EMAIL` privately in Vercel production settings and redeploy. Never put the inbox address in the public JavaScript.
-- The recipient must activate the FormSubmit email once. Check Spam too. Until activation, enquiries return an error and preserve the visitor's input. After activation, submit a test and verify actual inbox delivery before treating delivery as confirmed.
-- Change the environment value when connecting the client's studio inbox. The new recipient may need activation.
-- No website database is added. FormSubmit retains delivery copies for up to 30 days. Commission enquiries do not subscribe visitors to Kit.
-- Capture requests newsletter signup through the existing single-opt-in Kit form, then downloads the existing local black Polaroid. A successful signup is remembered in that browser. Closing signup leaves the drawing intact and does not download. Drawings are never sent to Kit or the enquiry endpoint.
-- Kit branding is retained for the free plan. No paid plan was purchased.
-- Checks: `node commission-check.cjs`, `node capture-signup-check.cjs`, `node performance-check.cjs`.
-- In-memory enquiry throttling is best effort per serverless instance; it is not a durable global rate limiter.
+Commission uses FormSubmit's documented browser AJAX integration. Vercel server-to-server forwarding returned HTTP 403, so enquiries go directly from the visitor's browser to FormSubmit instead.
+
+Setup still required: activate the FormSubmit email sent to the requested test inbox. Copy the random form identifier from the activated form setup into the private Vercel production environment variable `COMMISSION_FORM_ID`, then redeploy. Do not use the email address as this value. The public identifier is intended for embedding; the recipient inbox is not exposed. Submit a live test and verify inbox delivery after activation before considering delivery confirmed.
+
+`COMMISSION_TO_EMAIL` contains the requested inbox in Vercel for setup reference only; it is not used by the website routing endpoint. Change the recipient through FormSubmit when connecting the client's inbox, and replace the public form identifier if necessary.
+
+No website database is added. FormSubmit retains delivery copies for up to 30 days. Commission enquiries do not subscribe visitors to Kit. Input stays in the form on failure.
+
+Capture requires a successful single-opt-in Kit signup before downloading the local black Polaroid. Success is remembered in that browser. Closing signup leaves the drawing intact. Drawings are never sent to Kit or FormSubmit. Kit free-plan branding is retained; no paid plan was purchased.
+
+Checks: `node commission-check.cjs`, `node capture-signup-check.cjs`, `node performance-check.cjs`.
