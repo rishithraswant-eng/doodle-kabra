@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),handler=require('./api/commission');
+process.env.COMMISSION_TO_EMAIL='studio@example.test';
+const valid={name:'Test Visitor',email:'visitor@example.test',phone:'',style:'Pen and ink',occasion:'Something else',story:'Integration test of the enquiry form only.'};
+let sent, calls=0;
+global.fetch=async(url,options)=>{calls++;sent=JSON.parse(options.body);return {ok:true,json:async()=>({success:'true',message:'Form submitted successfully'})};};
+async function run(body=valid,method='POST',origin='https://doodle-kabra.vercel.app'){let code=200,value;const res={setHeader(){},status(n){code=n;return this},json(v){value=v}};await handler({method,headers:{origin,'x-forwarded-for':'test-'+Math.random()},body},res);return {code,value};}
+(async()=>{assert.equal((await run()).code,200);assert.equal(sent._replyto,valid.email);assert.equal(sent['The story / brief'],valid.story);assert.equal((await run({},'GET')).code,405);assert.equal((await run({...valid,email:'invalid'})).code,400);assert.equal((await run({...valid,phone:'abc'})).code,400);assert.equal((await run({...valid,website:'spam'})).code,400);assert.equal((await run(valid,'POST','https://other.example')).code,403);global.fetch=async()=>({ok:true,json:async()=>({success:true,message:'Please activate your email'})});assert.equal((await run()).code,503);global.fetch=async()=>{throw Error('network')};assert.equal((await run()).code,503);console.log('PASS: enquiry validation, forwarding, activation and failure handling');})();

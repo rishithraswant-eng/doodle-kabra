@@ -3,12 +3,6 @@
   const KEY = 'dk-dispatch-v1';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } };
   const write = value => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (_) {} };
-  const icon = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10h24v17H4zM4 10l12 9 12-9M10 5h12M13 2h6"/></svg>';
-  const launcher = document.createElement('button');
-  launcher.type = 'button'; launcher.className = 'dispatch-launcher';
-  launcher.setAttribute('aria-haspopup', 'dialog'); launcher.setAttribute('aria-controls', 'dispatch-dialog');
-  launcher.innerHTML = icon + '<span>The Doodle Dispatch</span><span aria-hidden="true">↗</span>';
-  document.body.append(launcher);
   const dialog = document.createElement('dialog');
   dialog.id = 'dispatch-dialog'; dialog.className = 'dispatch-dialog';
   dialog.setAttribute('aria-labelledby', 'dispatch-title');
@@ -21,7 +15,7 @@
     <p class="dispatch-consent">By subscribing, you agree to receive The Doodle Dispatch by email. You’re subscribed as soon as you sign up. Unsubscribe whenever you like.</p>
     <p class="dispatch-test-note">Prototype signup · emails are managed by the website team’s Kit test account.</p></div>`;
   document.body.append(dialog);
-  let loaded = false, script, observer, lastFocus;
+  let loaded = false, script, observer, lastFocus, resolveCapture;
   const mount = dialog.querySelector('#dispatch-form');
   function loadForm() {
     if (loaded) return;
@@ -38,12 +32,12 @@
       if (form) {
         mount.querySelector('.dispatch-loading')?.remove();
         form.querySelector('input[type="email"]')?.setAttribute('aria-label', 'Your email address');
-        const submit = form.querySelector('button[type="submit"] > span');
+        const submit = form.querySelector('button.formkit-submit > span');
         if (submit && submit.textContent !== 'Send me a little imagination') submit.textContent = 'Send me a little imagination';
       }
       const success = mount.querySelector('.formkit-alert-success');
       if (success && success.textContent.trim() && getComputedStyle(success).display !== 'none' && !success.hidden) {
-        write({ subscribed: true }); observer.disconnect();
+        write({ subscribed: true }); if(resolveCapture){const done=resolveCapture;resolveCapture=null;dialog.close();done(true);}
       }
     });
     observer.observe(mount, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
@@ -59,7 +53,7 @@
   dialog.querySelector('.dispatch-close').addEventListener('click', close);
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('dispatch-open');
-    if (!read().subscribed) write({ dismissedUntil: Date.now() + 7 * 86400000 });
+    if(resolveCapture){const done=resolveCapture;resolveCapture=null;done(false);}
     lastFocus?.focus({ preventScroll: true });
   });
   dialog.addEventListener('click', event => {
@@ -67,20 +61,12 @@
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
   });
-  launcher.addEventListener('click', open);
   document.querySelectorAll('[data-open-dispatch]').forEach(button => button.addEventListener('click', open));
-  // Show the invitation only after time AND meaningful exploration. No exit-intent tracking.
-  let ready = false, explored = false, prompted = false;
-  function maybeOpen() {
-    const state = read();
-    if (!ready || !explored || prompted || state.subscribed || state.dismissedUntil > Date.now() || document.hidden || document.querySelector('dialog[open]')) return;
-    if (document.querySelector('.drawing-popover:not([hidden])') || document.activeElement?.closest('.drawing-window, input, textarea, [contenteditable]')) return;
-    prompted = true; open();
-  }
-  setTimeout(() => { ready = true; maybeOpen(); }, 25000);
-  addEventListener('scroll', () => {
-    if (scrollY > innerHeight * .8) explored = true;
-    maybeOpen();
-  }, { passive: true });
-  document.addEventListener('visibilitychange', maybeOpen);
+  window.DoodleDispatch={requireSignup:()=>{
+    if(read().subscribed)return Promise.resolve(true);
+    if(resolveCapture||document.querySelector('dialog[open]'))return Promise.resolve(false);
+    dialog.querySelector('#dispatch-title').innerHTML='Keep your doodle.<br><em>Keep imagining.</em>';
+    dialog.querySelector('.dispatch-copy > p').textContent='Subscribe to The Doodle Dispatch to download your black Polaroid. Your first newspaper by email, then a little imagination each month. Your drawing stays on your device.';
+    return new Promise(resolve=>{resolveCapture=resolve;open();});
+  }};
 })();

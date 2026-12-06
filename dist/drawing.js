@@ -186,8 +186,12 @@
     const preview=$('.capture-preview');preview.hidden=true;preview.classList.remove('developing');preview.querySelector('img').removeAttribute('src');
   }
   const captureButton=$('#capture-doodle'),download=$('#capture-download');
+  let signupPending=false;
   captureButton.addEventListener('click',async()=>{
-    if(captureBusy||captureButton.disabled)return;
+    if(captureBusy||captureButton.disabled||signupPending)return;
+    signupPending=true;let allowed=false;
+    try{allowed=!!(await window.DoodleDispatch?.requireSignup());}finally{signupPending=false;}
+    if(!allowed||captureButton.disabled)return;
     closePopovers();resetCaptureFeedback();captureBusy=true;captureButton.disabled=true;
     const generation=++captureGeneration;
     const result=$('.capture-result'),message=$('#capture-status');result.hidden=false;download.hidden=true;
