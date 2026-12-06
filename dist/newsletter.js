@@ -18,7 +18,7 @@
     <p>Studio stories, creative collaborations & a tiny doodle break. One little newspaper, once a month.</p>
     <a class="dispatch-preview" href="dispatch.html">Peek inside the first issue <span aria-hidden="true">↗</span></a>
     <div id="dispatch-form" class="dispatch-form"><p class="dispatch-loading" role="status">Opening the sketchbook…</p></div>
-    <p class="dispatch-consent">By subscribing, you agree to receive The Doodle Dispatch by email. Confirm in your inbox to join. Unsubscribe whenever you like.</p>
+    <p class="dispatch-consent">By subscribing, you agree to receive The Doodle Dispatch by email. You’re subscribed as soon as you sign up. Unsubscribe whenever you like.</p>
     <p class="dispatch-test-note">Prototype signup · emails are managed by the website team’s Kit test account.</p></div>`;
   document.body.append(dialog);
   let loaded = false, script, observer, lastFocus;
