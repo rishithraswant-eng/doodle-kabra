@@ -1,8 +1,6 @@
 (() => {
   'use strict';
-  const KEY = 'dk-dispatch-v1';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } };
-  const write = value => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (_) {} };
+  let captureSubscribed = false;
   const dialog = document.createElement('dialog');
   dialog.id = 'dispatch-dialog'; dialog.className = 'dispatch-dialog';
   dialog.setAttribute('aria-labelledby', 'dispatch-title');
@@ -15,7 +13,8 @@
     <p class="dispatch-consent">By subscribing, you agree to receive The Doodle Dispatch by email. You’re subscribed as soon as you sign up. Unsubscribe whenever you like.</p>
     <p class="dispatch-test-note">Prototype signup · emails are managed by the website team’s Kit test account.</p></div>`;
   document.body.append(dialog);
-  let loaded = false, script, observer, lastFocus, resolveCapture;
+  let loaded = false, script, observer, lastFocus, resolveCapture, submitted=false;
+  const observedForms=new WeakSet();
   const mount = dialog.querySelector('#dispatch-form');
   function loadForm() {
     if (loaded) return;
@@ -30,14 +29,16 @@
     observer = new MutationObserver(() => {
       const form = mount.querySelector('form');
       if (form) {
+        if(!observedForms.has(form)){observedForms.add(form);form.addEventListener('submit',()=>{submitted=true;},true);}
         mount.querySelector('.dispatch-loading')?.remove();
         form.querySelector('input[type="email"]')?.setAttribute('aria-label', 'Your email address');
         const submit = form.querySelector('button.formkit-submit > span');
-        if (submit && submit.textContent !== 'Send me a little imagination') submit.textContent = 'Send me a little imagination';
+        const label=resolveCapture?'Subscribe & save my doodle':'Send me a little imagination';
+        if (submit && submit.textContent !== label) submit.textContent = label;
       }
       const success = mount.querySelector('.formkit-alert-success');
-      if (success && success.textContent.trim() && getComputedStyle(success).display !== 'none' && !success.hidden) {
-        write({ subscribed: true }); if(resolveCapture){const done=resolveCapture;resolveCapture=null;dialog.close();done(true);}
+      if (submitted && success && success.textContent.trim() && getComputedStyle(success).display !== 'none' && !success.hidden) {
+        captureSubscribed=true; if(resolveCapture){const done=resolveCapture;resolveCapture=null;dialog.close();done(true);}
       }
     });
     observer.observe(mount, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
@@ -63,7 +64,7 @@
   });
   document.querySelectorAll('[data-open-dispatch]').forEach(button => button.addEventListener('click', open));
   window.DoodleDispatch={requireSignup:()=>{
-    if(read().subscribed)return Promise.resolve(true);
+    if(captureSubscribed)return Promise.resolve(true);
     if(resolveCapture||document.querySelector('dialog[open]'))return Promise.resolve(false);
     dialog.querySelector('#dispatch-title').innerHTML='Keep your doodle.<br><em>Keep imagining.</em>';
     dialog.querySelector('.dispatch-copy > p').textContent='Subscribe to The Doodle Dispatch to download your black Polaroid. Your first newspaper by email, then a little imagination each month. Your drawing stays on your device.';

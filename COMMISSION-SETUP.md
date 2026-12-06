@@ -8,6 +8,6 @@ Setup still required: activate the FormSubmit email sent to the requested test i
 
 No website database is added. FormSubmit retains delivery copies for up to 30 days. Commission enquiries do not subscribe visitors to Kit. Input stays in the form on failure.
 
-Capture requires a successful single-opt-in Kit signup before downloading the local black Polaroid. Success is remembered in that browser. Closing signup leaves the drawing intact. Drawings are never sent to Kit or FormSubmit. Kit free-plan branding is retained; no paid plan was purchased.
+Capture requires a successful single-opt-in Kit signup before downloading the local black Polaroid. A fresh successful signup is required once per loaded drawing page. Old saved subscription flags are not trusted. Closing signup leaves the drawing intact. Drawings are never sent to Kit or FormSubmit. Kit free-plan branding is retained; no paid plan was purchased.
 
 Checks: `node commission-check.cjs`, `node capture-signup-check.cjs`, `node performance-check.cjs`.
