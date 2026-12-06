@@ -38,3 +38,14 @@ Initial sending tests: [primary test address] confirmed and received a real broa
 - Follow-up verification: the secondary test address became Confirmed and its Forms tab showed membership in “Doodle Kabra — newsletter signup test”.
 - Broadcast `27479401` was sent to exactly two confirmed subscribers, using two exact Email Address conditions joined by ANY/OR. The newsletter-site publishing option remained off. Kit's success dialog reported “sent to 2 subscribers”.
 - The secondary test subscriber's email timeline subsequently reported Delivered for this broadcast. Inbox versus Spam placement is still a recipient-side check; the email footer's actual unsubscribe flow has not been exercised. The superseded draft was renamed “Superseded formatting test — do not send”.
+
+## Single opt-in and full-email rollout, 6 December 2026
+
+- User requested single opt-in. Kit form `10288539` now has Send confirmation email unchecked; Kit explicitly states that subscribers will be auto-confirmed. Success copy: “You're in! The next Doodle Dispatch will arrive in your inbox. No confirmation needed.”
+- Popup and web-issue copy now describe immediate signup. The landing-page “Scroll to wander” link was removed.
+- Commit `d6bea55` was deployed to production as `dpl_Fq4vq4mRdwM7D8HK1yaxKcVqq97B`; the Vercel CLI reported READY and the main production alias was verified in the browser.
+- A fresh plus-address alias belonging to an authorized test inbox was submitted through the deployed popup. Without opening or clicking any confirmation email, the success message appeared and Kit showed the new subscriber as Confirmed immediately. No personal test addresses are recorded in this repository.
+- The current full newspaper broadcast is `27486443`, subject “The Doodle Dispatch | Issue 00 — full newspaper edition”. A native Kit HTML block contains the actual complete newspaper: masthead, portfolio photograph, all three archive stories, doodle activity, mascot, social links, and optional browser-view link. Kit supplies the unsubscribe and branding footer outside that block.
+- Desktop and mobile previews rendered the full HTML; the portfolio photo, mascot, and Kit footer image loaded. The portfolio photo scaled from 560px on desktop to approximately 267px in Kit's mobile preview.
+- Broadcast audience was restricted to two exact authorized test email addresses joined with ANY/OR, with no all-subscribers condition. The final review and send-success dialog showed exactly two recipients. Unrelated subscribers and the fresh alias were excluded.
+- Kit's secondary-test-recipient timeline reported Delivered, Opened, and Clicked for the full newspaper broadcast. Open/click tracking is only Kit's reported signal and does not prove human engagement or Inbox placement.
