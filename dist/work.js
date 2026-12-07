@@ -9,7 +9,7 @@
     document.body.classList.toggle('shelves-paused',paused||reduced.matches);
     document.body.classList.toggle('document-hidden',document.hidden);
     button.disabled=reduced.matches;button.setAttribute('aria-pressed',String(paused||reduced.matches));
-    button.setAttribute('aria-label',reduced.matches?'Reduced motion enabled':paused?'Play both moving rows':'Pause both moving rows');
+    button.setAttribute('aria-label',reduced.matches?'Reduced motion enabled':paused?'Play all moving rows':'Pause all moving rows');
     button.querySelector('span').textContent=reduced.matches?'Motion off':paused?'Play motion':'Pause motion';
     button.querySelector('path').setAttribute('d',paused?'m7 4 8 6-8 6Z':'M7 5v10M13 5v10');
   }
