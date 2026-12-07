@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  let captureSubscribed = false;
+  let captureSubscribed = false, captureCollection=false;
   const dialog = document.createElement('dialog');
   dialog.id = 'dispatch-dialog'; dialog.className = 'dispatch-dialog';
   dialog.setAttribute('aria-labelledby', 'dispatch-title');
@@ -8,7 +8,7 @@
     <div class="dispatch-illustration" aria-hidden="true"><div class="dispatch-mini-paper"><span>THE DOODLE DISPATCH</span><b>A little good mail.</b><i>✳ &nbsp; stories worth scribbling about</i><div></div></div><img src="assets/mascot-person.webp" alt="" width="660" height="900"></div>
     <div class="dispatch-copy"><span class="dispatch-eyebrow">FROM OUR SKETCHBOOK TO YOUR INBOX</span><h2 id="dispatch-title">A little more<br><em>imagination.</em></h2>
     <p>Your first newspaper, straight to your inbox. Studio stories, creative collaborations & a doodle break—then a fresh issue each month.</p>
-    <a class="dispatch-preview" href="dispatch.html">Peek inside the first issue <span aria-hidden="true">↗</span></a>
+    <a class="dispatch-preview" href="dispatch.html" target="_blank" rel="noopener noreferrer">Peek inside the first issue <span aria-hidden="true">↗</span></a>
     <div id="dispatch-form" class="dispatch-form"><p class="dispatch-loading" role="status">Opening the sketchbook…</p></div>
     <p class="dispatch-consent">By subscribing, you agree to receive The Doodle Dispatch by email. You’re subscribed as soon as you sign up. Unsubscribe whenever you like.</p>
     <p class="dispatch-test-note">Prototype signup · emails are managed by the website team’s Kit test account.</p></div>`;
@@ -33,7 +33,7 @@
         mount.querySelector('.dispatch-loading')?.remove();
         form.querySelector('input[type="email"]')?.setAttribute('aria-label', 'Your email address');
         const submit = form.querySelector('button.formkit-submit > span');
-        const label=resolveCapture?'Subscribe & save my doodle':'Send me a little imagination';
+        const label=resolveCapture?(captureCollection?'Subscribe & save all six':'Subscribe & save my doodle'):'Send me a little imagination';
         if (submit && submit.textContent !== label) submit.textContent = label;
       }
       const success = mount.querySelector('.formkit-alert-success');
@@ -63,11 +63,12 @@
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
   });
   document.querySelectorAll('[data-open-dispatch]').forEach(button => button.addEventListener('click', open));
-  window.DoodleDispatch={requireSignup:()=>{
+  window.DoodleDispatch={requireSignup:({collection=false}={})=>{
     if(captureSubscribed)return Promise.resolve(true);
     if(resolveCapture||document.querySelector('dialog[open]'))return Promise.resolve(false);
-    dialog.querySelector('#dispatch-title').innerHTML='Keep your doodle.<br><em>Keep imagining.</em>';
-    dialog.querySelector('.dispatch-copy > p').textContent='Subscribe to The Doodle Dispatch to download your black Polaroid. Your first newspaper by email, then a little imagination each month. Your drawing stays on your device.';
+    captureCollection=collection;
+    dialog.querySelector('#dispatch-title').innerHTML=collection?'Six little doodles.<br><em>One little keepsake.</em>':'Keep your doodle.<br><em>Keep imagining.</em>';
+    dialog.querySelector('.dispatch-copy > p').textContent=collection?'Subscribe to The Doodle Dispatch to download all six doodles together in one black Polaroid sheet. Your first newspaper by email, then a little imagination each month. Your drawings stay on your device.':'Subscribe to The Doodle Dispatch to download your black Polaroid. Your first newspaper by email, then a little imagination each month. Your drawing stays on your device.';
     return new Promise(resolve=>{resolveCapture=resolve;open();});
   }};
 })();
