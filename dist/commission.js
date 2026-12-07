@@ -1,6 +1,28 @@
 (() => {
- const form=document.querySelector('#commission-form'), status=document.querySelector('#commission-status');
- const styles={'Pen and ink':['Thoughtful black lines, full of personality. A timeless way to keep a memory close.','little lines. big feelings.'],'Full colour':['A joyful world of colour, character and the details that make your story yours.','a little colour. a lot of joy.'],'Story sheet':['Favourite people, places and moments woven into one personal illustrated story.','all your little worlds, together.']};
- form.querySelectorAll('[name=style]').forEach(input=>input.addEventListener('change',()=>{document.querySelector('#style-title').textContent=input.value;document.querySelector('#style-copy').textContent=styles[input.value][0];document.querySelector('#style-note').textContent=styles[input.value][1];document.querySelector('.style-preview').dataset.style=input.value;}));
- form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Sending your story…';status.textContent='';try{const routing=await fetch('/api/commission',{signal:AbortSignal.timeout(10000)});const config=await routing.json();if(!routing.ok||!config.ok)throw new Error(config.message||'The studio inbox is being connected.');const fields=Object.fromEntries(new FormData(form));if(fields.website)return;const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...fields,_honey:fields.website,_replyto:fields.email,_subject:'Doodle Kabra — new commission enquiry',_template:'table',_url:location.origin+'/commission'}),signal:AbortSignal.timeout(23000)});const result=await response.json();const ok=response.ok&&String(result.success)==='true';status.textContent=ok?'Your brief has been accepted for sending. Thank you for sharing your story.':'We could not send your story. Your details are still here; please try again later.';if(ok){form.reset();form.querySelector('[name=style]:checked').dispatchEvent(new Event('change'));}status.focus();}catch(error){status.textContent=error.message==='The studio inbox is awaiting activation. Your details are still here; please try again later.'?error.message:'We could not send your story. Your details are still here. Please try again.';}finally{button.disabled=false;button.textContent='Send my story ↗';}});
+ 'use strict';
+ const form=document.querySelector('#commission-form'),status=document.querySelector('#commission-status'),select=form.elements.project;
+ const services={
+  'Bespoke Doodles':['assets/bespoke-doodles.jpg','A personalised Doodle Kabra illustration at Last House by the Lake','your story, one little line at a time.','Custom illustrations, merchandise, packaging, murals and personal doodle creations.'],
+  'Workshops & Experiences':['assets/kids-workshop.jpg','Doodling together during a creative workshop with children','a little curiosity. a room full of possibility.','Kids’ workshops, corporate workshops, live doodling and hands-on creative experiences.'],
+  'Schools & Education':['assets/schools-education.jpg','Sharing a student’s doodle artwork in a school session','big imaginations, growing together.','Curriculum integration, teacher workshops, student workshops and creative learning programmes.'],
+  'Brand Collaborations':['assets/brand-collaborations.jpg','Creating a commissioned doodle wall for IKEA','give your brand a little character.','Creative campaigns, experiential activations, product collaborations and installations.'],
+  'Speaking Engagements':['assets/work/tedx-stage.webp','Atul pictured on the TEDx stage','from a little sketch to a bigger conversation.','Creative talks, storytelling, entrepreneurship and sessions about doodling and imagination.']
+ };
+ function preview(){const service=services[select.value]||services['Bespoke Doodles'],photo=document.querySelector('#service-photo');photo.src=service[0];photo.alt=service[1];document.querySelector('#service-title').textContent=select.value;document.querySelector('#service-caption').textContent=service[2];document.querySelector('#service-description').textContent=service[3];}
+ select.addEventListener('change',preview);preview();
+ function timeout(ms){if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)return AbortSignal.timeout(ms);return undefined;}
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;
+  const fields=Object.fromEntries(new FormData(form));if(fields.website||!services[fields.project])return;
+  const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Sending your idea…';status.textContent='';
+  try{
+   const routing=await fetch('/api/commission',{signal:timeout(10000)}),config=await routing.json();
+   if(!routing.ok||!config.ok)throw new Error('routing');
+   const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:fields.name,email:fields.email,'Mobile number':fields.phone||'Not provided',Project:fields.project,'Short message':fields.message,_honey:fields.website,_replyto:fields.email,_subject:'Doodle Kabra — new project enquiry',_template:'table',_url:location.origin+'/commission'}),signal:timeout(23000)});
+   const result=await response.json(),ok=response.ok&&String(result.success)==='true';
+   status.textContent=ok?'Your idea has been accepted for sending. We’re looking forward to creating with you.':'We could not send your idea. Your details are still here; please try again.';
+   if(ok){form.reset();preview();}status.focus();
+  }catch(_){status.textContent='We could not send your idea. Your details are still here; please try again.';}
+  finally{button.disabled=false;button.textContent='Send my idea ↗';}
+ });
 })();

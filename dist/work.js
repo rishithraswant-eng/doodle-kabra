@@ -3,17 +3,9 @@
   const toggle=document.querySelector('#theme-toggle');
   function renderTheme(){const dark=document.documentElement.dataset.theme==='dark';toggle.setAttribute('aria-pressed',String(dark));toggle.setAttribute('aria-label',`Switch to ${dark?'light':'dark'} theme`);document.querySelector('meta[name="theme-color"]').content=dark?'#0c0d0b':'#ffffff';}
   renderTheme();toggle.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{sessionStorage.setItem('dk-theme',next);}catch(e){}renderTheme();});
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),button=document.querySelector('#shelves-toggle');
-  const shelves=[...document.querySelectorAll('.shelf-viewport')];let paused=false;
-  function syncMotion(){
-    document.body.classList.toggle('shelves-paused',paused||reduced.matches);
-    document.body.classList.toggle('document-hidden',document.hidden);
-    button.disabled=reduced.matches;button.setAttribute('aria-pressed',String(paused||reduced.matches));
-    button.setAttribute('aria-label',reduced.matches?'Reduced motion enabled':paused?'Play all moving rows':'Pause all moving rows');
-    button.querySelector('span').textContent=reduced.matches?'Motion off':paused?'Play motion':'Pause motion';
-    button.querySelector('path').setAttribute('d',paused?'m7 4 8 6-8 6Z':'M7 5v10M13 5v10');
-  }
-  button.addEventListener('click',()=>{paused=!paused;syncMotion();});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const shelves=[...document.querySelectorAll('.shelf-viewport')];
+  function syncMotion(){document.body.classList.toggle('shelves-paused',reduced.matches);document.body.classList.toggle('document-hidden',document.hidden);}
   document.addEventListener('visibilitychange',syncMotion);reduced.addEventListener('change',syncMotion);syncMotion();
   // Only one original group is exposed to screen readers. Extra groups repeat
   // the shelf visually and cover even ultrawide screens without a blank seam.
