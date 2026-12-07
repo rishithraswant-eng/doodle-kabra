@@ -223,12 +223,13 @@
       const margin=40,gap=24,cellW=512,photoH=288,caption=66,header=72,footer=100;
       image.width=margin*2+cellW*3+gap*2;image.height=header+(photoH+caption)*2+gap+footer+margin;
       g.fillStyle='#111110';g.fillRect(0,0,image.width,image.height);g.fillStyle='#fffdf6';g.font='38px Caveat, cursive';g.fillText('six little doodles. one little world.',margin,47);
-      game.rounds.forEach((round,i)=>{const x=margin+(i%3)*(cellW+gap),y=header+Math.floor(i/3)*(photoH+caption+gap);g.drawImage(round.photo,x,y,cellW,photoH);g.fillStyle='#fffdf6';g.font='30px Caveat, cursive';g.fillText(`${i+1}. ${round.prompt}`,x+6,y+photoH+39,cellW-12);});
+      game.rounds.forEach((round,i)=>{const x=margin+(i%3)*(cellW+gap),y=header+Math.floor(i/3)*(photoH+caption+gap);g.drawImage(round.photo,x,y,cellW,photoH);g.fillStyle='#fffdf6';g.font='30px Caveat, cursive';g.fillText(`${i+1}. ${round.prompt}`,x+6,y+photoH+39,cellW-78);const badgeH=60,badgeW=badgeH*polaroidMascot.naturalWidth/polaroidMascot.naturalHeight;g.drawImage(polaroidMascot,x+cellW-badgeW-6,y+photoH+3,badgeW,badgeH);});
       const bottom=image.height-footer;g.fillStyle='#fffdf6';g.font='46px Caveat, cursive';g.fillText('made by me',margin,bottom+58);
       const mh=85,mw=mh*polaroidMascot.naturalWidth/polaroidMascot.naturalHeight;g.drawImage(polaroidMascot,image.width-margin-mw,bottom+2,mw,mh);
     }else{
       const width=960,height=540,border=50,caption=150;image.width=width+border*2;image.height=height+border+caption;
       g.fillStyle='#111110';g.fillRect(0,0,image.width,image.height);g.drawImage(paperPhoto(width,height),border,border,width,height);g.fillStyle='#fffdf6';g.font='60px Caveat, cursive';g.fillText('made by me',border,border+height+88,width-180);
+      g.font='28px DM Sans, sans-serif';g.fillStyle='#e0d8bc';g.fillText('@doodlekabra',border,border+height+125,width-180);
       const mh=130,mw=mh*polaroidMascot.naturalWidth/polaroidMascot.naturalHeight;g.drawImage(polaroidMascot,image.width-border-mw,border+height+10,mw,mh);
     }
     return image;
@@ -258,6 +259,6 @@
     }catch(_){if(generation!==captureGeneration)return;captureBusy=false;redraw();resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';}
   });
   function clearCapture(){captureGeneration++;captureBusy=false;resetCaptureFeedback();if(captureURL)URL.revokeObjectURL(captureURL);captureURL='';download.removeAttribute('href');download.hidden=true;$('.capture-result').hidden=true;}
-  addEventListener('pagehide',()=>{stopClock();clearCapture();cancelAnimationFrame(drawingFrame);game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.reset();freeDraft=[];challengeDraft=[];strokes=[];current=null;galleryCount=-1;$('#round-results').innerHTML='';rebuild();closePopovers();updateGame();});
+  addEventListener('pagehide',()=>{stopClock();clearCapture();cancelAnimationFrame(drawingFrame);game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.clear();freeDraft=[];challengeDraft=[];strokes=[];current=null;galleryCount=-1;$('#round-results').innerHTML='';rebuild();closePopovers();updateGame();});
   selectTool('pen');updateGame();
 })();

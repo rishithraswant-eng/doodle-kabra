@@ -12,19 +12,27 @@
  };
  function preview(){const service=services[select.value]||services['Bespoke Doodles'],photo=document.querySelector('#service-photo');photo.src=service[0];photo.alt=service[1];photo.dataset.imagination=String(select.value==='Others');document.querySelector('#service-title').textContent=select.value;document.querySelector('#service-caption').textContent=service[2];document.querySelector('#service-description').textContent=service[3];document.querySelector('#project-hint').hidden=select.value!=='Others';form.elements.message.placeholder=select.value==='Others'?'Describe your idea here — what would you love us to create?':'A little about your idea, the people or the project…';}
  select.addEventListener('change',preview);preview();
- function timeout(ms){if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)return AbortSignal.timeout(ms);return undefined;}
+ const delivery=window.CommissionDelivery,fallback=document.querySelector('#commission-fallback'),emailLink=document.querySelector('#commission-email'),copyButton=document.querySelector('#commission-copy');
+ let contactEmail='',lastBrief='';
+ function prepareFallback(fields){
+  lastBrief=delivery.brief(fields);fallback.hidden=false;
+  emailLink.hidden=!contactEmail;
+  if(contactEmail)emailLink.href='mailto:'+encodeURIComponent(contactEmail)+'?subject='+encodeURIComponent('Doodle Kabra — new project enquiry')+'&body='+encodeURIComponent(lastBrief);
+ }
+ copyButton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastBrief);copyButton.textContent='Brief copied ✓';}catch(_){status.textContent='Copy is unavailable in this browser. Your idea is still in the form; select and copy your message to keep a backup.';}});
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(!form.reportValidity())return;
   const fields=Object.fromEntries(new FormData(form));if(fields.website||!services[fields.project])return;
-  const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Sending your idea…';status.textContent='';
+  const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Sending your idea…';status.textContent='';fallback.hidden=true;copyButton.textContent='Copy my brief';
+  let outcome='routing';
   try{
-   const routing=await fetch('/api/commission',{signal:timeout(10000)}),config=await routing.json();
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+   let routing,config;try{routing=await fetch('/api/commission',{signal:controller.signal});config=await routing.json();}finally{clearTimeout(timer);}
+   if(config.contactEmail)contactEmail=config.contactEmail;
    if(!routing.ok||!config.ok)throw new Error('routing');
-   const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:fields.name,email:fields.email,'Mobile number':fields.phone||'Not provided',Project:fields.project,'Short message':fields.message,_honey:fields.website,_replyto:fields.email,_subject:'Doodle Kabra — new project enquiry',_template:'table',_url:location.origin+'/commission'}),signal:timeout(23000)});
-   const result=await response.json(),ok=response.ok&&String(result.success)==='true';
-   status.textContent=ok?'Your idea has been accepted for sending. We’re looking forward to creating with you.':'We could not send your idea. Your details are still here; please try again.';
-   if(ok){form.reset();preview();}status.focus();
-  }catch(_){status.textContent='We could not send your idea. Your details are still here; please try again.';}
-  finally{button.disabled=false;button.textContent='Send my idea ↗';}
+   outcome=await delivery.send(config.endpoint,{name:fields.name,email:fields.email,'Mobile number':fields.phone||'Not provided',Project:fields.project,'Short message':fields.message,_honey:fields.website,_replyto:fields.email,_subject:'Doodle Kabra — new project enquiry',_template:'table',_url:location.origin+'/commission'});
+   if(outcome==='accepted'){form.reset();preview();}else prepareFallback(fields);
+  }catch(_){prepareFallback(fields);}
+  finally{status.textContent=delivery.messages[outcome];status.focus();button.disabled=false;button.textContent=outcome==='accepted'?'Send another idea ↗':'Try sending again ↗';}
  });
 })();
