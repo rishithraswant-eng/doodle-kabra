@@ -126,32 +126,44 @@
   }
   function rebuild(){committedContext.clearRect(0,0,cssWidth,cssHeight);strokes.forEach(stroke=>drawStroke(stroke,committedContext));redraw();}
   function resizeCanvas(){
-    cssWidth=wrap.clientWidth;cssHeight=wrap.clientHeight;const ratio=Math.min(devicePixelRatio||1,2);
+    if(!wrap.clientWidth||!wrap.clientHeight)return;cssWidth=wrap.clientWidth;cssHeight=wrap.clientHeight;const ratio=Math.min(devicePixelRatio||1,2);
     canvas.width=committed.width=Math.round(cssWidth*ratio);canvas.height=committed.height=Math.round(cssHeight*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);committedContext.setTransform(ratio,0,0,ratio,0,0);rebuild();
   }
   new ResizeObserver(resizeCanvas).observe(wrap);
-  function point(event){const r=canvas.getBoundingClientRect();return{x:(event.clientX-r.left)/r.width,y:(event.clientY-r.top)/r.height};}
-  canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0||!event.isPrimary||drawingLocked())return;activePointer=event.pointerId;event.preventDefault();closePopovers();canvas.setPointerCapture(event.pointerId);
-    current={tool,colour:colours[tool],size:sizes[tool],points:[point(event)]};redraw();
-  });
+  function point(event){const r=canvas.getBoundingClientRect();return{x:(event.clientX-r.left)/Math.max(1,r.width),y:(event.clientY-r.top)/Math.max(1,r.height)};}
   let drawingFrame=0;
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.isPrimary===false||((event.pointerType==='mouse'||event.pointerType==='pen')&&event.button!==0)||drawingLocked())return;
+    // A missed release must never leave the next stroke attached to an old pointer.
+    finish();activePointer=event.pointerId;event.preventDefault();closePopovers();
+    current={tool,colour:colours[tool],size:sizes[tool],points:[point(event)]};
+    try{canvas.setPointerCapture?.(event.pointerId);}catch(_){}redraw();
+  });
   canvas.addEventListener('pointermove',event=>{
-    if(!current||!canvas.hasPointerCapture(event.pointerId))return;
-    const events=event.getCoalescedEvents?.();(events?.length?events:[event]).forEach(sample=>current.points.push(point(sample)));
+    if(!current||event.pointerId!==activePointer)return;
+    if(event.pointerType==='mouse'&&event.buttons===0){finish(event);return;}
+    event.preventDefault();let samples;
+    try{samples=event.getCoalescedEvents?.();}catch(_){}
+    (samples?.length?samples:[event]).forEach(sample=>current.points.push(point(sample)));
     if(!drawingFrame)drawingFrame=requestAnimationFrame(()=>{drawingFrame=0;redraw();});
   });
   function finish(event={pointerId:activePointer}){
-    if(!current)return;cancelAnimationFrame(drawingFrame);drawingFrame=0;
-    strokes.push(current);drawStroke(current,committedContext);current=null;
-    if(event.pointerId!=null&&canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);activePointer=null;redraw();
+    if(event.pointerId!=null&&event.pointerId!==activePointer)return;
+    cancelAnimationFrame(drawingFrame);drawingFrame=0;
+    const pointer=activePointer,stroke=current;current=null;activePointer=null;
+    if(stroke){strokes.push(stroke);drawStroke(stroke,committedContext);}
+    try{if(pointer!=null&&canvas.hasPointerCapture?.(pointer))canvas.releasePointerCapture(pointer);}catch(_){}
+    if(stroke)redraw();
   }
-  canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);canvas.addEventListener('lostpointercapture',finish);
+  // Window release also recovers browsers/devices where pointer capture fails.
+  window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+  canvas.addEventListener('lostpointercapture',finish);window.addEventListener('blur',()=>finish());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});
   $('#paper-style').addEventListener('change',event=>{wrap.classList.remove('ruled','dots');if(event.target.value!=='plain')wrap.classList.add(event.target.value);});
   function undo(){if(drawingLocked())return;strokes.pop();rebuild();$('#status').textContent='Last stroke undone.';}
   $('#undo').addEventListener('click',undo);
-  $('#clear').addEventListener('click',()=>{if(drawingLocked())return;strokes=[];current=null;rebuild();$('#status').textContent='Canvas cleared. Start something new.';});
+  $('#clear').addEventListener('click',()=>{if(drawingLocked())return;finish();strokes=[];rebuild();$('#status').textContent='Canvas cleared. Start something new.';});
   document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='z'&&document.activeElement?.closest('.drawing-window')){event.preventDefault();undo();}});
   // Each finished round is a small in-memory canvas, not an upload or database record.
   function paperPhoto(width=720,height=405){
@@ -259,6 +271,6 @@
     }catch(_){if(generation!==captureGeneration)return;captureBusy=false;redraw();resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';}
   });
   function clearCapture(){captureGeneration++;captureBusy=false;resetCaptureFeedback();if(captureURL)URL.revokeObjectURL(captureURL);captureURL='';download.removeAttribute('href');download.hidden=true;$('.capture-result').hidden=true;}
-  addEventListener('pagehide',()=>{stopClock();clearCapture();cancelAnimationFrame(drawingFrame);game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.clear();freeDraft=[];challengeDraft=[];strokes=[];current=null;galleryCount=-1;$('#round-results').innerHTML='';rebuild();closePopovers();updateGame();});
+  addEventListener('pagehide',()=>{stopClock();clearCapture();cancelAnimationFrame(drawingFrame);drawingFrame=0;game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.clear();freeDraft=[];challengeDraft=[];strokes=[];current=null;galleryCount=-1;$('#round-results').innerHTML='';rebuild();closePopovers();updateGame();});
   selectTool('pen');updateGame();
 })();

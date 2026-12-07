@@ -11,3 +11,5 @@ Signup checks: `node capture-signup-check.cjs`.
 The challenge does not perform AI recognition or send drawings to Google. Quick, Draw! was reviewed as a reference for clear prompt-and-timer interaction.
 
 Prompt rotation now uses 320 playful combinations, reserving six unique prompts per new game. Only prompt history is saved in browser localStorage, so reloads avoid repeats until the pool is exhausted. Clearing browser data or using a different device starts a new history. Storage restrictions fall back to memory for the current page. No drawing or email is stored there. Each challenge caption includes the mascot on its right; free-draw exports include @doodlekabra under made by me.
+
+Drawing input recovery: mouse, pen and touch track the active pointer independently of capture support. Window release, cancellation, blur and hidden-page events finish interrupted strokes. Empty or unsupported coalesced-event APIs fall back to the current movement. Pending render frames reset during cleanup; zero-size layouts do not overwrite canvas dimensions. Regression checks: `node drawing-input-check.cjs`.
