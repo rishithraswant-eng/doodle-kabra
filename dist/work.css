@@ -34,3 +34,5 @@ html[data-theme=dark] .work-intro h1 em{color:#ffdc2e}
 @media(prefers-reduced-motion:reduce){.media-feature{transition:none}.media-feature:hover{transform:none}}
 
 #media-presence{scroll-margin-top:130px}@media(max-width:760px){#media-presence{scroll-margin-top:145px}}
+
+.brand-logo{height:100px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:7px;padding:12px;margin-bottom:10px}.brand-logo img{display:block;width:100%;height:100%;object-fit:contain}.brand-slot-label{display:block;min-height:26px;line-height:1.6;letter-spacing:.7px}.brand-slot{width:215px}@media(max-width:760px){.brand-slot{width:180px}.brand-logo{height:85px;padding:10px}}
