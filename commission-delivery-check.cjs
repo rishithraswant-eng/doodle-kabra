@@ -8,3 +8,5 @@ const assert=require('node:assert/strict'),delivery=require('./dist/commission-d
  const body=delivery.brief({name:'Visitor',email:'visitor@example.test',project:'Wall mural',message:'A school mural'});assert(body.includes('Wall mural'));assert(body.includes('Not provided'));
  console.log('PASS: provider outage, malformed response, rate limit, ambiguous network failure, acceptance, no blind retries and complete fallback brief');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+const web=delivery.payload({provider:'web3forms',accessKey:'public-form-id'},{name:'Visitor',email:'visitor@example.test',project:'Wall mural',message:'A wall of doodles',phone:'+1 555 0100',website:''},'https://example.test');assert.equal(web.access_key,'public-form-id');assert.equal(web.message,'A wall of doodles');assert.equal(web.replyto,'visitor@example.test');assert.equal(web.botcheck,false);assert.equal(web.Project,'Wall mural');assert.equal(web.phone,'+1 555 0100');assert(!('_subject' in web));console.log('PASS: Web3Forms field mapping, visitor reply-to, optional phone and honeypot');

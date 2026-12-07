@@ -30,7 +30,7 @@
    let routing,config;try{routing=await fetch('/api/commission',{signal:controller.signal});config=await routing.json();}finally{clearTimeout(timer);}
    if(config.contactEmail)contactEmail=config.contactEmail;
    if(!routing.ok||!config.ok)throw new Error('routing');
-   outcome=await delivery.send(config.endpoint,{name:fields.name,email:fields.email,'Mobile number':fields.phone||'Not provided',Project:fields.project,'Short message':fields.message,_honey:fields.website,_replyto:fields.email,_subject:'Doodle Kabra — new project enquiry',_template:'table',_url:location.origin+'/commission'});
+   outcome=await delivery.send(config.endpoint,delivery.payload(config,fields,location.origin));
    if(outcome==='accepted'){form.reset();preview();}else prepareFallback(fields);
   }catch(_){prepareFallback(fields);}
   finally{status.textContent=delivery.messages[outcome];status.focus();button.disabled=false;button.textContent=outcome==='accepted'?'Send another idea ↗':'Try sending again ↗';}

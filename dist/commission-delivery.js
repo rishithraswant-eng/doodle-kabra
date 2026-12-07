@@ -20,5 +20,9 @@
   routing:'We could not connect to the studio inbox. Your details are still here. Please try again shortly.'
  };
  function brief(fields){return `Name: ${fields.name}\nEmail: ${fields.email}\nMobile: ${fields.phone||'Not provided'}\nProject: ${fields.project}\n\n${fields.message}`;}
- return {send,messages,brief};
+ function payload(config,fields,origin){
+  if(config.provider==='web3forms')return {access_key:config.accessKey,name:fields.name,email:fields.email,phone:fields.phone||'Not provided',Project:fields.project,message:fields.message,subject:'Doodle Kabra — new project enquiry',from_name:'Doodle Kabra website',replyto:fields.email,botcheck:Boolean(fields.website)};
+  return {name:fields.name,email:fields.email,'Mobile number':fields.phone||'Not provided',Project:fields.project,'Short message':fields.message,_honey:fields.website,_replyto:fields.email,_subject:'Doodle Kabra — new project enquiry',_template:'table',_url:origin+'/commission'};
+ }
+ return {send,messages,brief,payload};
 });
