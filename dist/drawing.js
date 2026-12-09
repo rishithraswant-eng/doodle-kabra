@@ -180,6 +180,7 @@
   function runClock(){stopClock();roundInterval=setInterval(()=>{if(game.phase!=='drawing'){stopClock();return;}const text=timerText();if($('#round-timer').textContent!==text)$('#round-timer').textContent=text;if(game.expired)completeRound('time');},200);}
   function updateGame(note){
     const phase=game.phase,waiting=['ready','between','paused'].includes(phase),complete=phase==='complete';
+    $('.drawing-window').classList.toggle('challenge-complete',complete);
     $('#round-count').textContent=complete?'SIX OUT OF SIX, ALL YOURS':`DOODLE ${Math.min(game.index+1,6)} OF 6`;
     $('#challenge-prompt').textContent=complete?'Look what you made.':`Draw ${game.prompt.toLowerCase()}`;
     $('#round-timer').textContent=complete?'6 / 6':timerText();
