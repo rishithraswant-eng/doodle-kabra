@@ -1,12 +1,11 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.DoodleChallenge=factory();})(typeof window!=='undefined'?window:this,function(){
  'use strict';
- const SUBJECTS=['cloud','cactus','treehouse','rocket','teacup','bicycle','cat','sun','fish','sneaker','birthday cake','monster','umbrella','house','book','paper plane','sunflower','moon','robot','snail','mushroom','whale','ice cream','pencil','dragon','penguin','teapot','castle','turtle','strawberry','octopus','train','hot-air balloon','fox','backpack','planet','dinosaur','lighthouse','butterfly','camera'];
- const IDEAS=['with a tiny crown','wearing sunglasses','with a big smile','under a starry sky','with a little friend','wearing a party hat','with wings','in a snow globe'];
- const PROMPTS=SUBJECTS.flatMap(subject=>IDEAS.map(idea=>`${/^[aeiou]/.test(subject)?'An':'A'} ${subject} ${idea}`));
- const HISTORY_KEY='doodle-prompt-history-v1';
+ const SUBJECTS=['bear','cloud','sun','moon','star','heart','house','tree','flower','leaf','apple','banana','orange','strawberry','carrot','mushroom','cat','dog','fish','bird','butterfly','bee','snail','turtle','rabbit','penguin','whale','octopus','cup','bowl','spoon','fork','bottle','ice cream','cake','pizza','bread','egg','umbrella','hat','sock','shoe','shirt','ball','balloon','kite','boat','car','bus','train','rocket','tent','mountain','rainbow','snowman','candle','pencil','book','key','clock'];
+ const PROMPTS=SUBJECTS.map(subject=>`${/^[aeiou]/.test(subject)?'An':'A'} ${subject}`);
+ const HISTORY_KEY='doodle-simple-prompt-history-v2';
  function browserStorage(){try{return typeof localStorage==='undefined'?null:localStorage;}catch(_){return null;}}
  return class DoodleChallenge{
-  constructor({now=()=>performance.now(),random=Math.random,duration=30000,storage=browserStorage()}={}){this.now=now;this.random=random;this.duration=duration;this.storage=storage;this.used=new Set();try{const saved=JSON.parse(storage?.getItem(HISTORY_KEY)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(PROMPTS.includes(p))this.used.add(p);});}catch(_){}this.reset();}
+  constructor({now=()=>performance.now(),random=Math.random,duration=20000,storage=browserStorage()}={}){this.now=now;this.random=random;this.duration=duration;this.storage=storage;this.used=new Set();try{const saved=JSON.parse(storage?.getItem(HISTORY_KEY)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(PROMPTS.includes(p))this.used.add(p);});}catch(_){}this.reset();}
   reset(){
    const selected=[];
    while(selected.length<6){

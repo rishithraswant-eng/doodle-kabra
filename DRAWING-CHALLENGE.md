@@ -1,17 +1,13 @@
-# Doodle challenge
+# Six little doodles
 
-The drawing studio defaults to six unique random prompts, 30 seconds per round. Visitors explicitly start each round, can finish early, pause the timer, or switch to Free draw. Changing mode preserves that page's drafts and automatically pauses the challenge. Backgrounding the page pauses it too.
+The homepage drawing window contains one six-round challenge. Each prompt is a simple subject (for example, a bear, cloud or cup), with 20 seconds of active drawing. The yellow prompt card appears before each round; the user starts the timer explicitly. The Mac-style window, pen, pencil, marker, highlighter, eraser, width, ink, paper, undo and clear controls remain. Free draw has been removed.
 
-Finished rounds are small canvases held in memory. The gallery has no individual download controls. After all six rounds, the existing Kit signup gate unlocks a single PNG: six labelled doodles in a 3-by-2 black Polaroid sheet, with “made by me” and the mascot. Free draw retains its single black Polaroid export. Export preserves the drawing's proportions.
+The visual treatment, wording and illustrated details belong to the Doodle Kabra design. The reference supplied by the user informed the timed prompt flow; no Google assets, neural-network recognition, scoring or public drawing-data collection are used.
 
-No drawings are uploaded or stored in a database or localStorage. Navigating away, reloading or explicitly playing again clears the temporary collection. Newsletter subscriptions still go to Kit. Opening the newspaper preview uses a new tab to preserve the drawing session.
+A pool of 60 simple subjects is randomized. Prompt history alone is kept in localStorage to avoid repetition until the pool is exhausted. A new key separates this easier pool from the retired compound prompts. Blocked storage falls back to memory. The timer pauses while the page is hidden and can be paused manually.
 
-Timer/state checks: `node doodle-challenge-check.cjs`.
-Signup checks: `node capture-signup-check.cjs`.
-The challenge does not perform AI recognition or send drawings to Google. Quick, Draw! was reviewed as a reference for clear prompt-and-timer interaction.
+Six small canvases stay in page memory. After all six rounds, the 3-by-2 collection appears and Save all six doodles opens the existing single-opt-in Kit signup gate. Successful signup generates one PNG in the existing black Polaroid frame, with each prompt on the left and the mascot on its right. Closing signup cancels the download and keeps the drawings. No drawing is uploaded, persisted to a website database or downloaded individually. Kit and commission email delivery are separate and retained.
 
-Prompt rotation now uses 320 playful combinations, reserving six unique prompts per new game. Only prompt history is saved in browser localStorage, so reloads avoid repeats until the pool is exhausted. Clearing browser data or using a different device starts a new history. Storage restrictions fall back to memory for the current page. No drawing or email is stored there. Each challenge caption includes the mascot on its right; free-draw exports include @doodlekabra under made by me.
+The canvas has an explicit width of 100%, preventing the desktop height cap from narrowing the drawable region. Mouse, touch and pen input support interrupted-stroke recovery and browsers without coalesced samples or reliable pointer capture.
 
-Drawing input recovery: mouse, pen and touch track the active pointer independently of capture support. Window release, cancellation, blur and hidden-page events finish interrupted strokes. Empty or unsupported coalesced-event APIs fall back to the current movement. Pending render frames reset during cleanup; zero-size layouts do not overwrite canvas dimensions. Regression checks: `node drawing-input-check.cjs`.
-
-Canvas sizing correction: the desktop height cap (420px) combined with an automatic width and 16:9 aspect ratio caused the canvas wrapper to shrink to about 747px inside an 898px drawing window. Setting the wrapper width explicitly to 100% prevents this aspect-ratio transfer and makes the entire white drawing surface interactive. This was a layout problem, separate from pointer recovery.
+Checks: `node doodle-challenge-check.cjs`, `node drawing-input-check.cjs`, `node polaroid-layout-check.cjs`, `node capture-signup-check.cjs`, `node commission-check.cjs`, `node commission-delivery-check.cjs`, `node performance-check.cjs`.
