@@ -14,7 +14,7 @@
     if(!lap)return;
     const copies=Math.ceil(shelf.clientWidth/lap),existing=[...track.querySelectorAll('.shelf-copy')];
     while(existing.length>copies)existing.pop().remove();
-    while(existing.length<copies){const clone=original.cloneNode(true);clone.classList.add('shelf-copy');clone.setAttribute('aria-hidden','true');clone.setAttribute('inert','');track.append(clone);existing.push(clone);}
+    while(existing.length<copies){const clone=original.cloneNode(true);clone.classList.add('shelf-copy');clone.setAttribute('aria-hidden','true');if(shelf.classList.contains('media-loop'))clone.querySelectorAll('a').forEach(link=>link.tabIndex=-1);else clone.setAttribute('inert','');track.append(clone);existing.push(clone);}
     track.style.setProperty('--lap',lap+'px');track.style.setProperty('--duration',lap/Number(track.dataset.speed)+'s');
   }
   if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('in-view',entry.isIntersecting)),{rootMargin:'40px'});shelves.forEach(shelf=>observer.observe(shelf));}else shelves.forEach(shelf=>shelf.classList.add('in-view'));
