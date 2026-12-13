@@ -5,7 +5,7 @@
  const HISTORY_KEY='doodle-simple-prompt-history-v2';
  function browserStorage(){try{return typeof localStorage==='undefined'?null:localStorage;}catch(_){return null;}}
  return class DoodleChallenge{
-  constructor({now=()=>performance.now(),random=Math.random,duration=20000,storage=browserStorage()}={}){this.untimed=false;this.now=now;this.random=random;this.duration=duration;this.storage=storage;this.used=new Set();try{const saved=JSON.parse(storage?.getItem(HISTORY_KEY)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(PROMPTS.includes(p))this.used.add(p);});}catch(_){}this.reset();}
+  constructor({now=()=>performance.now(),random=Math.random,duration=10000,storage=browserStorage()}={}){this.untimed=false;this.now=now;this.random=random;this.duration=duration;this.storage=storage;this.used=new Set();try{const saved=JSON.parse(storage?.getItem(HISTORY_KEY)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(PROMPTS.includes(p))this.used.add(p);});}catch(_){}this.reset();}
   reset(){
    const selected=[];
    while(selected.length<6){

@@ -26,7 +26,7 @@ fs.mkdirSync('tmp',{recursive:true});
  for(let round=0;round<6;round++){
   const b=await p.locator('#drawing-canvas').boundingBox();await p.mouse.move(b.x+b.width*.85,b.y+b.height*.3);await p.mouse.down();await p.mouse.move(b.x+b.width*.98,b.y+b.height*.8,{steps:8});await p.mouse.up();
   assert(await p.locator('#drawing-canvas').evaluate(c=>{const g=c.getContext('2d');const d=g.getImageData(Math.floor(c.width*.8),0,Math.floor(c.width*.2),c.height).data;return d.some((v,i)=>i%4===3&&v>0)}),'right edge accepts ink');
-  await p.clock.fastForward(20001);if(round<5)await p.clock.fastForward(1600);
+  await p.clock.fastForward(10001);if(round<5)await p.clock.fastForward(1600);
  }
  assert(await p.locator('#challenge-gallery').isVisible());assert.equal(await p.locator('#round-results li').count(),6);assert.equal(await p.locator('dialog[open]').count(),0);
  await p.screenshot({path:'tmp/client-results.png',fullPage:false});

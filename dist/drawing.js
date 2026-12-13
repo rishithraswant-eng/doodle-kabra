@@ -189,11 +189,11 @@
     $('#round-pause').textContent=game.untimed?'Pause drawing':'Pause timer';
     $('#round-start').hidden=phase!=='paused';$('#round-start').textContent='Resume drawing ↗';
     $('#round-pause').hidden=phase!=='drawing';$('#round-done').hidden=phase!=='drawing';$('#challenge-restart').hidden=!complete;
-    $('#challenge-guidance').textContent=note||(complete?'Your six doodles are ready. Save them as one black Polaroid sheet, for free.':phase==='drawing'?(game.untimed?'Take your time. Choose Next doodle when you’re ready.':'Twenty seconds. A few lines. Your own little take.'):phase==='paused'?'Your timer is paused. Pick up where you left off.':'See your prompt below. Start when you’re ready.');
+    $('#challenge-guidance').textContent=note||(complete?'Your six doodles are ready. Save them as one black Polaroid sheet, for free.':phase==='drawing'?(game.untimed?'Take your time. Choose Next doodle when you’re ready.':'Ten seconds. A few lines. Your own little take.'):phase==='paused'?'Your timer is paused. Pick up where you left off.':'See your prompt below. Start when you’re ready.');
     $('#prompt-card').hidden=!waiting;wrap.classList.toggle('prompt-waiting',waiting);
     $('#prompt-progress').textContent=`DOODLE ${Math.min(game.index+1,6)} OF 6`;
     $('#prompt-word').textContent=game.prompt.toLowerCase();
-    $('#prompt-time-copy').textContent=phase==='paused'?(game.untimed?'Your doodle is safe here. Resume whenever you like.':`${game.seconds} seconds left. Your doodle is safe here.`):game.untimed?'Take your time. No clock, no rush.':'Make it yours in 20 seconds.';
+    $('#prompt-time-copy').textContent=phase==='paused'?(game.untimed?'Your doodle is safe here. Resume whenever you like.':`${game.seconds} seconds left. Your doodle is safe here.`):game.untimed?'Take your time. No clock, no rush.':'Make it yours in 10 seconds.';
     $('#prompt-start').textContent=phase==='paused'?'Keep doodling ↗':game.index?'Next doodle ↗':'Start challenge ↗';
     $('#prompt-footnote').textContent=game.rounds.length?`${game.rounds.length} of 6 tucked into your keepsake.`:'A few lines are all you need.';
     const invitation=$('.canvas-invitation');invitation.querySelector('.hand').textContent=complete?'Six little worlds, made by you.':game.prompt;
