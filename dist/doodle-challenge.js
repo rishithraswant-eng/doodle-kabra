@@ -5,7 +5,7 @@
  const HISTORY_KEY='doodle-simple-prompt-history-v2';
  function browserStorage(){try{return typeof localStorage==='undefined'?null:localStorage;}catch(_){return null;}}
  return class DoodleChallenge{
-  constructor({now=()=>performance.now(),random=Math.random,duration=20000,storage=browserStorage()}={}){this.now=now;this.random=random;this.duration=duration;this.storage=storage;this.used=new Set();try{const saved=JSON.parse(storage?.getItem(HISTORY_KEY)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(PROMPTS.includes(p))this.used.add(p);});}catch(_){}this.reset();}
+  constructor({now=()=>performance.now(),random=Math.random,duration=20000,storage=browserStorage()}={}){this.untimed=false;this.now=now;this.random=random;this.duration=duration;this.storage=storage;this.used=new Set();try{const saved=JSON.parse(storage?.getItem(HISTORY_KEY)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(PROMPTS.includes(p))this.used.add(p);});}catch(_){}this.reset();}
   reset(){
    const selected=[];
    while(selected.length<6){
@@ -19,7 +19,7 @@
   clear(){this.rounds=[];this.index=0;this.phase='ready';this.remaining=this.duration;this.deadline=0;}
   get prompt(){return this.prompts[Math.min(this.index,5)];}
   get seconds(){return Math.ceil(Math.max(0,this.phase==='drawing'?this.deadline-this.now():this.remaining)/1000);}
-  get expired(){return this.phase==='drawing'&&this.now()>=this.deadline;}
+  get expired(){return !this.untimed&&this.phase==='drawing'&&this.now()>=this.deadline;}
   start(){if(!['ready','between'].includes(this.phase))return false;this.remaining=this.duration;this.deadline=this.now()+this.remaining;this.phase='drawing';return true;}
   pause(){if(this.phase!=='drawing')return false;this.remaining=Math.max(0,this.deadline-this.now());this.phase='paused';return true;}
   resume(){if(this.phase!=='paused')return false;this.deadline=this.now()+this.remaining;this.phase='drawing';return true;}

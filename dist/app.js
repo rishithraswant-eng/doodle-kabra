@@ -46,28 +46,30 @@
     document.querySelector('meta[name="theme-color"]').content = dark ? '#0c0d0b' : '#ffffff';
   });
   const services = [
-    ['Bespoke Doodles','Made once, made yours. Custom illustrations, merchandise, packaging, murals, and personalized doodle creations.'],
-    ['Workshops & Experiences','Come curious, leave creating. Kids’ workshops, corporate workshops, live doodling, and interactive experiences.'],
-    ['Schools & Education','Creativity goes to class. Curriculum integration, teacher workshops, student workshops, and creative learning programs.'],
-    ['Brand Collaborations','Bring a brand into a world of imagination. Creative campaigns, experiential activations, product collaborations, and installations.'],
-    ['Speaking Engagements','Ideas become stories. Creative talks, storytelling, entrepreneurship, and sessions around doodling and imagination.']
-  ];
-  const servicePhotos = [
-    ['bespoke-doodles.jpg','Framed Doodle Kabra illustration beside a bamboo plant at Last House by the Lake','50% 50%'],
-    ['kids-workshop.jpg','Doodling on a whiteboard during a creative workshop with children','50% 40%'],
-    ['schools-education.jpg','Sharing a student’s doodle artwork during a school session','50% 45%'],
-    ['brand-collaborations.jpg','Drawing a custom wall doodle for an IKEA collaboration','50% 40%'],
-    ['speaking-engagements.jpg','Speaking to an audience in a creative learning session','50% 60%']
-  ];
+ ['Bespoke Doodles','Personalised illustrations, keepsakes and stories, made yours.'],
+ ['Brand Campaigns','Creative campaigns, brand activations and experiences that bring people together.'],
+ ['Creative Learning','Visual thinking, storytelling and creative confidence for students and educators.'],
+ ['Creative Workshops','Hands-on creative experiences for children, adults and teams.'],
+ ['Wall Murals','Original hand-drawn artwork for schools, homes and shared spaces.'],
+ ['Something Else','An idea that doesn’t fit in a box? Tell us what you’re imagining.']
+ ];
+ const servicePhotos = [
+ ['bespoke-doodles.jpg','A framed personalised Doodle Kabra illustration','50% 50%'],
+ ['brand-collaborations.jpg','Atul drawing a commissioned mural at IKEA','50% 40%'],
+ ['schools-education.jpg','A student sharing artwork in a creative learning session','50% 45%'],
+ ['kids-workshop.jpg','Atul leading a creative workshop','50% 40%'],
+ ['work/infinity-school-mural.webp','A completed doodle mural across a school wall','50% 50%'],
+ ['doodle-space.webp','An imaginative page of rockets, stars and doodles','50% 50%']
+ ];
   services.forEach(([title,description],i)=>{
     const [photo,alt,position]=servicePhotos[i];
     const row=document.createElement('div');row.className='polaroid-row';
-    const button=document.createElement('button');button.className='polaroid';button.style.setProperty('--tilt',`${[-5,5,-3,4,-4][i]}deg`);
+    const button=document.createElement('button');button.className='polaroid';button.style.setProperty('--tilt',`${[-5,5,-3,4,-4,3][i]}deg`);
     button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',`${title}: show description`);
     button.innerHTML=`<span class="fairy-wire" aria-hidden="true">${Array.from({length:8},(_,j)=>`<i style="--x:${j*14}%"></i>`).join('')}</span><span class="polaroid-inner"><span class="polaroid-face polaroid-front"><span class="tape" aria-hidden="true"></span><span class="photo-blank has-photo" style="display:block"><img class="work-photo" src="assets/${photo}" alt="${alt}" width="600" height="600" loading="lazy" decoding="async" style="object-position:${position}"></span><span class="polaroid-label"><h3>${title}</h3><img class="mini-mascot" src="assets/mascot.webp" alt="" width="43" height="60" loading="lazy"></span></span><span class="polaroid-face polaroid-back" aria-hidden="true"><h3>${title}</h3><p>${description}</p><span class="flip-hint">tap to turn back ↶</span></span></span>`;
     button.insertAdjacentHTML('beforeend',`<span class="flip-prompt" aria-hidden="true"><span class="flip-prompt-label">flip me</span><svg viewBox="0 0 82 38"><path d="M73 5C81 29 33 40 8 17m1 13L8 17l14 2"/></svg></span>`);
     button.addEventListener('click',()=>{const flipped=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(flipped));button.querySelector('.flip-prompt-label').textContent=flipped?'flip back':'flip me';button.setAttribute('aria-label',`${title}: ${flipped?'show photo':'show description'}`);button.querySelector('.polaroid-front').setAttribute('aria-hidden',String(flipped));button.querySelector('.polaroid-back').setAttribute('aria-hidden',String(!flipped));});
-    row.append(button);$('#polaroids').append(row);
+    row.append(button);const enquiry=document.createElement('a');enquiry.className='offering-link';enquiry.href='commission.html?project='+encodeURIComponent(title);enquiry.textContent='Let’s Create ↗';row.append(enquiry);$('#polaroids').append(row);
   });
   const journey=$('.work-journey'),path=$('#flight-path'),plane=$('#paper-plane');
   let pathLength=0,journeyTop=0,journeyHeight=0,framePending=false;
@@ -113,6 +115,7 @@
   addEventListener('scroll',()=>{if(!framePending){framePending=true;requestAnimationFrame(updatePlane);}}, {passive:true});
   new ResizeObserver(layoutPath).observe(journey);
   const film=$('#doodle-film');
+  if(film){
   let filmVisible=false;
   function loadFilm(){const source=film.querySelector('source');if(source.dataset.src&&!source.getAttribute('src')){source.src=source.dataset.src;film.load();}}
 
@@ -140,6 +143,7 @@
   scheduleFilmVisibility();
   document.addEventListener('visibilitychange',syncFilmPlayback);
   reduced.addEventListener('change',syncFilmPlayback);
+  }
   const navObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){document.querySelectorAll('.nav-links a').forEach(a=>{const active=a.hash===`#${entry.target.id}`;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}}, {rootMargin:'-20% 0px -50% 0px'});
   document.querySelectorAll('#home,#work,#doodle,#studio').forEach(section=>navObserver.observe(section));
 })();

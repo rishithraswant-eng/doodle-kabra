@@ -63,7 +63,7 @@
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
   });
   document.querySelectorAll('[data-open-dispatch]').forEach(button => button.addEventListener('click', open));
-  window.DoodleDispatch={requireSignup:({collection=false}={})=>{
+  window.DoodleDispatch={open,requireSignup:({collection=false}={})=>{
     if(captureSubscribed)return Promise.resolve(true);
     if(resolveCapture||document.querySelector('dialog[open]'))return Promise.resolve(false);
     captureCollection=collection;

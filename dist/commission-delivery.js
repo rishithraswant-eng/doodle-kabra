@@ -12,7 +12,7 @@
   }catch(_){return 'unknown';}finally{clearTimeout(timer);}
  }
  const messages={
-  accepted:'Your idea has been accepted for sending. We’re looking forward to creating with you.',
+  accepted:'Thanks for your enquiry! We’ll be in touch.',
   unavailable:'Our email service is temporarily unavailable. Your idea has not been confirmed as sent. Keep this page open and try again later, or send it using your email app below.',
   limited:'The email service is receiving too many requests. Please wait a few minutes before trying again, or use your email app below.',
   rejected:'The email service did not accept your idea. Your details are still here. Please try again, or use your email app below.',

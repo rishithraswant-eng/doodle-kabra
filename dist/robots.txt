@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://doodle-kabra.vercel.app/sitemap.xml

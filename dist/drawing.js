@@ -16,7 +16,7 @@
   const committed=document.createElement('canvas'),committedContext=committed.getContext('2d');
   let strokes=[],current=null,cssWidth=1,cssHeight=1,activePointer=null;
   const game=new window.DoodleChallenge();
-  let roundInterval=0,galleryCount=-1;
+  let roundInterval=0,galleryCount=-1,transitionTimer=0;
   const drawingLocked=()=>game.phase!=='drawing';
   let captureBusy=false,captureURL='',captureTimer=0,captureGeneration=0;
   const pencilPatterns=new Map();
@@ -121,7 +121,7 @@
     ctx.clearRect(0,0,cssWidth,cssHeight);if(committed.width&&committed.height)ctx.drawImage(committed,0,0,cssWidth,cssHeight);if(current)drawStroke(current);
     $('.canvas-invitation').classList.toggle('hidden',!drawingLocked()&&(strokes.length>0||!!current));$('#undo').disabled=drawingLocked()||strokes.length===0;
     $('#clear').disabled=drawingLocked();
-    $('#round-done').disabled=!strokes.some(stroke=>stroke.tool!=='eraser')&&!current;
+    $('#round-done').disabled=drawingLocked();
     $('#capture-doodle').disabled=captureBusy||game.phase!=='complete';
   }
   function rebuild(){committedContext.clearRect(0,0,cssWidth,cssHeight);strokes.forEach(stroke=>drawStroke(stroke,committedContext));redraw();}
@@ -177,21 +177,24 @@
   }
   function timerText(){return '00:'+String(game.seconds).padStart(2,'0');}
   function stopClock(){clearInterval(roundInterval);roundInterval=0;}
-  function runClock(){stopClock();roundInterval=setInterval(()=>{if(game.phase!=='drawing'){stopClock();return;}const text=timerText();if($('#round-timer').textContent!==text)$('#round-timer').textContent=text;if(game.expired)completeRound('time');},200);}
+  function runClock(){stopClock();if(game.untimed)return;roundInterval=setInterval(()=>{if(game.phase!=='drawing'){stopClock();return;}const text=timerText();if($('#round-timer').textContent!==text)$('#round-timer').textContent=text;if(game.expired)completeRound('time');},200);}
   function updateGame(note){
     const phase=game.phase,waiting=['ready','between','paused'].includes(phase),complete=phase==='complete';
     $('.drawing-window').classList.toggle('challenge-complete',complete);
     $('#round-count').textContent=complete?'SIX OUT OF SIX, ALL YOURS':`DOODLE ${Math.min(game.index+1,6)} OF 6`;
     $('#challenge-prompt').textContent=complete?'Look what you made.':`Draw ${game.prompt.toLowerCase()}`;
-    $('#round-timer').textContent=complete?'6 / 6':timerText();
+    $('#round-timer').textContent=complete?'6 / 6':game.untimed?'Untimed':timerText();
+    $('#challenge-untimed').disabled=!['ready','complete'].includes(phase);
+    $('#round-done').textContent=game.untimed?'Next doodle ↗':'Finish early';
+    $('#round-pause').textContent=game.untimed?'Pause drawing':'Pause timer';
     $('#round-start').hidden=phase!=='paused';$('#round-start').textContent='Resume drawing ↗';
     $('#round-pause').hidden=phase!=='drawing';$('#round-done').hidden=phase!=='drawing';$('#challenge-restart').hidden=!complete;
-    $('#challenge-guidance').textContent=note||(complete?'Your six doodles are ready. Subscribe below to save them as one black Polaroid sheet.':phase==='drawing'?'Twenty seconds. A few lines. Your own little take.':phase==='paused'?'Your timer is paused. Pick up where you left off.':'See your prompt below. Start when you’re ready.');
+    $('#challenge-guidance').textContent=note||(complete?'Your six doodles are ready. Save them as one black Polaroid sheet, for free.':phase==='drawing'?(game.untimed?'Take your time. Choose Next doodle when you’re ready.':'Twenty seconds. A few lines. Your own little take.'):phase==='paused'?'Your timer is paused. Pick up where you left off.':'See your prompt below. Start when you’re ready.');
     $('#prompt-card').hidden=!waiting;wrap.classList.toggle('prompt-waiting',waiting);
     $('#prompt-progress').textContent=`DOODLE ${Math.min(game.index+1,6)} OF 6`;
     $('#prompt-word').textContent=game.prompt.toLowerCase();
-    $('#prompt-time-copy').textContent=phase==='paused'?`${game.seconds} seconds left. Your doodle is safe here.`:'Make it yours in 20 seconds.';
-    $('#prompt-start').textContent=phase==='paused'?'Keep doodling ↗':'Let’s doodle ↗';
+    $('#prompt-time-copy').textContent=phase==='paused'?(game.untimed?'Your doodle is safe here. Resume whenever you like.':`${game.seconds} seconds left. Your doodle is safe here.`):game.untimed?'Take your time. No clock, no rush.':'Make it yours in 20 seconds.';
+    $('#prompt-start').textContent=phase==='paused'?'Keep doodling ↗':game.index?'Next doodle ↗':'Start challenge ↗';
     $('#prompt-footnote').textContent=game.rounds.length?`${game.rounds.length} of 6 tucked into your keepsake.`:'A few lines are all you need.';
     const invitation=$('.canvas-invitation');invitation.querySelector('.hand').textContent=complete?'Six little worlds, made by you.':game.prompt;
     invitation.querySelector('small').textContent=complete?'Your collection is waiting below.':'Every wobbly line counts.';
@@ -204,17 +207,24 @@
   function completeRound(reason){
     if(!['drawing','paused'].includes(game.phase))return;
     finish();stopClock();game.finish(paperPhoto());
-    updateGame(reason==='time'?(game.phase==='complete'?'Time’s up! All six are together below.':'Time’s up! Your doodle is tucked away. Ready for the next?'):undefined);
+    updateGame(reason==='time'?(game.phase==='complete'?'Time’s up! All six are together below.':'Time’s up! Next doodle coming up.'):undefined);
+    if(game.phase==='between'){
+      if(game.untimed){startRound();return;}
+      $('#prompt-start').hidden=true;
+      transitionTimer=setTimeout(()=>{transitionTimer=0;if(!document.hidden)startRound();else{$('#prompt-start').hidden=false;}},1500);
+    }
   }
   function startRound(){
+    clearTimeout(transitionTimer);transitionTimer=0;$('#prompt-start').hidden=false;
     if(game.phase==='paused'){game.resume();updateGame();runClock();return;}
     if(!game.start())return;strokes=[];current=null;clearCapture();rebuild();updateGame();runClock();
   }
+  $('#challenge-untimed').addEventListener('change',event=>{game.untimed=event.target.checked;updateGame();});
   $('#round-start').addEventListener('click',startRound);$('#prompt-start').addEventListener('click',startRound);
   $('#round-done').addEventListener('click',()=>completeRound('done'));
   $('#round-pause').addEventListener('click',()=>{if(game.expired){completeRound('time');return;}finish();game.pause();stopClock();updateGame();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.phase==='drawing'){if(game.expired)completeRound('time');else{finish();game.pause();stopClock();updateGame('Paused while you were away. Resume whenever you’re ready.');}}});
-  $('#challenge-restart').addEventListener('click',()=>{if(captureBusy||signupPending)return;stopClock();game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.reset();strokes=[];galleryCount=-1;clearCapture();rebuild();updateGame();});
+  $('#challenge-restart').addEventListener('click',()=>{if(captureBusy)return;clearTimeout(transitionTimer);transitionTimer=0;stopClock();game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.reset();strokes=[];galleryCount=-1;clearCapture();rebuild();updateGame();});
   const polaroidMascot=new Image();
   async function polaroidSnapshot(){
     if(!polaroidMascot.src)polaroidMascot.src='assets/mascot.webp';await polaroidMascot.decode();
@@ -232,11 +242,9 @@
   function resetCaptureFeedback(){
     clearTimeout(captureTimer);wrap.classList.remove('camera-flash');const preview=$('.capture-preview');preview.hidden=true;preview.classList.remove('developing');preview.querySelector('img').removeAttribute('src');
   }
-  const captureButton=$('#capture-doodle'),download=$('#capture-download');let signupPending=false;
+  const captureButton=$('#capture-doodle'),download=$('#capture-download');
   captureButton.addEventListener('click',async()=>{
-    if(captureBusy||captureButton.disabled||signupPending)return;
-    signupPending=true;let allowed=false;try{allowed=!!(await window.DoodleDispatch?.requireSignup({collection:true}));}finally{signupPending=false;}
-    if(!allowed||captureButton.disabled)return;
+    if(captureBusy||captureButton.disabled)return;
     closePopovers();resetCaptureFeedback();captureBusy=true;captureButton.disabled=true;const generation=++captureGeneration;
     const result=$('.capture-result'),message=$('#capture-status');result.hidden=false;download.hidden=true;message.textContent='Framing your little collection…';
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)wrap.classList.add('camera-flash');
@@ -254,6 +262,6 @@
     }catch(_){if(generation!==captureGeneration)return;captureBusy=false;redraw();resetCaptureFeedback();message.textContent='The photo could not be created. Please try again.';}
   });
   function clearCapture(){captureGeneration++;captureBusy=false;resetCaptureFeedback();if(captureURL)URL.revokeObjectURL(captureURL);captureURL='';download.removeAttribute('href');download.hidden=true;$('.capture-result').hidden=true;}
-  addEventListener('pagehide',()=>{stopClock();clearCapture();cancelAnimationFrame(drawingFrame);drawingFrame=0;game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.clear();strokes=[];current=null;galleryCount=-1;$('#round-results').innerHTML='';rebuild();closePopovers();updateGame();});
+  addEventListener('pagehide',()=>{clearTimeout(transitionTimer);transitionTimer=0;stopClock();clearCapture();cancelAnimationFrame(drawingFrame);drawingFrame=0;game.rounds.forEach(r=>{r.photo.width=r.photo.height=0;});game.clear();strokes=[];current=null;galleryCount=-1;$('#round-results').innerHTML='';rebuild();closePopovers();updateGame();});
   selectTool('pen');updateGame();
 })();
