@@ -8,5 +8,4 @@ document.body.append(dialog);let lastFocus;
 document.querySelectorAll('[data-community-open]').forEach(button=>button.addEventListener('click',()=>{if(JOIN_URL){location.assign(JOIN_URL);return;}lastFocus=button;dialog.showModal();}));
 dialog.querySelector('.club-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>lastFocus?.focus({preventScroll:true}));
 dialog.querySelector('[data-club-newsletter]').addEventListener('click',()=>{dialog.close();window.DoodleDispatch?.open();});
-const footer=document.querySelector('.footer-social');if(footer){const button=document.createElement('button');button.type='button';button.className='footer-club';button.innerHTML='<span aria-hidden="true">✳</span> Join the Club';button.addEventListener('click',()=>{lastFocus=button;if(JOIN_URL)location.assign(JOIN_URL);else dialog.showModal();});footer.append(button);}
 })();

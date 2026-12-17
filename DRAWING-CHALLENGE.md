@@ -1,6 +1,6 @@
 # Six-doodle challenge
 
-Six random easy prompts, 10 seconds each. Start once; timer expiry and Finish early save the current drawing in page memory and advance automatically after a 1.5-second prompt transition. Pause, hidden-page handling and an optional untimed mode are supported. Untimed rounds advance with Next doodle.
+Six random easy prompts, 20 seconds each. Start once; timer expiry and Finish early save the current drawing in page memory and advance automatically after a 1.5-second prompt transition. Pause, hidden-page handling and an optional untimed mode are supported. Untimed rounds advance with Next doodle.
 
 After six rounds, results appear in a 3 × 2 gallery. Save all six doodles exports one black Polaroid PNG locally, with each prompt and mascot. Newsletter/community joining is optional. No drawing is uploaded.
 

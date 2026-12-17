@@ -1,8 +1,5 @@
 (() => {
   'use strict';
-  const toggle=document.querySelector('#theme-toggle');
-  function renderTheme(){const dark=document.documentElement.dataset.theme==='dark';toggle.setAttribute('aria-pressed',String(dark));toggle.setAttribute('aria-label',`Switch to ${dark?'light':'dark'} theme`);document.querySelector('meta[name="theme-color"]').content=dark?'#0c0d0b':'#ffffff';}
-  renderTheme();toggle.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{sessionStorage.setItem('dk-theme',next);}catch(e){}renderTheme();});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const shelves=[...document.querySelectorAll('.shelf-viewport')];
   function syncMotion(){document.body.classList.toggle('shelves-paused',reduced.matches);document.body.classList.toggle('document-hidden',document.hidden);}

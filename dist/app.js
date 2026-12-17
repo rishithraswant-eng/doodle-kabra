@@ -34,32 +34,19 @@
   }),{once:true});
   addEventListener('pageshow',()=>requestAnimationFrame(()=>alignNavigation(location.hash||'#home')));
   const status = $('#status');
-  const theme = $('#theme-toggle');
-  const initiallyDark=document.documentElement.dataset.theme==='dark';
-  theme.setAttribute('aria-pressed',String(initiallyDark));theme.setAttribute('aria-label',`Switch to ${initiallyDark?'light':'dark'} theme`);
-  theme.addEventListener('click', () => {
-    const dark = document.documentElement.dataset.theme !== 'dark';
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    try{sessionStorage.setItem('dk-theme',dark?'dark':'light');}catch(e){}
-    theme.setAttribute('aria-pressed', String(dark));
-    theme.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#0c0d0b' : '#ffffff';
-  });
   const services = [
  ['Bespoke Doodles','Personalised illustrations, keepsakes and stories, made yours.'],
  ['Brand Campaigns','Creative campaigns, brand activations and experiences that bring people together.'],
  ['Creative Learning','Visual thinking, storytelling and creative confidence for students and educators.'],
  ['Creative Workshops','Hands-on creative experiences for children, adults and teams.'],
- ['Wall Murals','Original hand-drawn artwork for schools, homes and shared spaces.'],
- ['Something Else','An idea that doesn’t fit in a box? Tell us what you’re imagining.']
+ ['Wall Murals','Original hand-drawn artwork for schools, homes and shared spaces.']
  ];
  const servicePhotos = [
  ['bespoke-doodles.jpg','A framed personalised Doodle Kabra illustration','50% 50%'],
  ['brand-collaborations.jpg','Atul drawing a commissioned mural at IKEA','50% 40%'],
  ['schools-education.jpg','A student sharing artwork in a creative learning session','50% 45%'],
  ['kids-workshop.jpg','Atul leading a creative workshop','50% 40%'],
- ['work/infinity-school-mural.webp','A completed doodle mural across a school wall','50% 50%'],
- ['doodle-space.webp','An imaginative page of rockets, stars and doodles','50% 50%']
+ ['work/infinity-school-mural.webp','A completed doodle mural across a school wall','50% 50%']
  ];
   services.forEach(([title,description],i)=>{
     const [photo,alt,position]=servicePhotos[i];
