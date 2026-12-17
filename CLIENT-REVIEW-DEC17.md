@@ -16,7 +16,7 @@ Celebrity photo captions confirmed by the user. The row now contains only:
 
 - Photo 4 / celeb-11.webp — Allu Arjun (right)
 - Photo 5 / celeb-12.webp — Rana Daggubati
-- Photo 7 / celeb-14.webp — Ashutosh Rana (left, next to Atul)
+- Photo 7 / celeb-14.webp — Murali Sharma (left, next to Atul; corrected by user on December 18)
 - Photo 9 / celeb-16.webp — Saina Nehwal
 
 All other collaboration-row photos have been removed.

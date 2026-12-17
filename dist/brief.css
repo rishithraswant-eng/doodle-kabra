@@ -45,3 +45,5 @@ html[data-theme=dark] .impact-grid,html[data-theme=dark] .facts-grid details,htm
 
 /* Client-confirmed collaboration names beneath the compact square photographs. */
 .celebrity-slot{height:auto;display:flex;flex-direction:column}.celebrity-slot img{height:142px;flex-shrink:0}.celebrity-slot figcaption{padding:0 2px 5px;font-weight:500;white-space:normal}@media(max-width:760px){.celebrity-slot img{height:112px}.celebrity-slot figcaption{font-size:10px}}
+
+.challenge-instructions h3{font-size:13px;line-height:1.5;margin:0 0 7px;font-weight:600}.celebrity-slot figcaption{min-height:25px}.unnamed-caption{visibility:hidden}.about-main>.flagship-notes{padding-left:0;padding-right:0;padding-top:35px;padding-bottom:45px}
