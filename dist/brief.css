@@ -47,3 +47,6 @@ html[data-theme=dark] .impact-grid,html[data-theme=dark] .facts-grid details,htm
 .celebrity-slot{height:auto;display:flex;flex-direction:column}.celebrity-slot img{height:142px;flex-shrink:0}.celebrity-slot figcaption{padding:0 2px 5px;font-weight:500;white-space:normal}@media(max-width:760px){.celebrity-slot img{height:112px}.celebrity-slot figcaption{font-size:10px}}
 
 .challenge-instructions h3{font-size:13px;line-height:1.5;margin:0 0 7px;font-weight:600}.celebrity-slot figcaption{min-height:25px}.unnamed-caption{visibility:hidden}.about-main>.flagship-notes{padding-left:0;padding-right:0;padding-top:35px;padding-bottom:45px}
+
+/* Larger collaboration photos without letterboxing; still smaller than project cards. */
+.celebrity-slot{width:200px}.celebrity-slot img,.celebrity-slot img.wide-collaboration{height:188px;object-fit:cover;object-position:50% 25%}.celebrity-slot[data-client-photo="celeb-11"] img{object-position:75% 30%}.celebrity-slot[data-client-photo="celeb-14"] img{object-position:42% 30%}.celebrity-slot figcaption{font-size:12px;min-height:27px}@media(max-width:760px){.celebrity-slot{width:156px}.celebrity-slot img,.celebrity-slot img.wide-collaboration{height:144px}.celebrity-slot figcaption{font-size:11px}}

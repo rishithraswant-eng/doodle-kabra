@@ -17,3 +17,19 @@ The post subjects were checked against their public Instagram descriptions. Inst
 ## Validation
 
 Responsive checks at 1440, 768, 390 and 320 pixels; permanent instruction visibility; nine collaboration photos; story-card placement; three lazy-by-user-action iframe previews and exact outbound links; light-only preference; enquiry failure/success handling with mocked provider; complete 20-second six-round challenge; local combined Polaroid download; pause and untimed mode. No real email was sent by tests. Instagram iframe behavior was tested using an isolated provider stub; external playback remains controlled by Instagram.
+
+## Follow-up: direct reel navigation
+
+Each entire phone frame is now a normal accessible link to its Instagram post, opening a new tab. Removed the preview-loading controls, iframe creation script and unavailable-preview text. Studio photos remain labelled as photographs.
+
+## Homepage LinkedIn stories and larger collaboration images
+
+Replaced the homepage community block with three framed, full-card LinkedIn links. Public post text was checked through the supplied short links:
+
+- https://lnkd.in/p/dszT4Jrc — Still Becoming: Pride of Telangana and the Saina Nehwal artwork.
+- https://lnkd.in/p/dSzyFkNS — Grant Thornton Bharat recognition.
+- https://lnkd.in/p/deHRy36f — Samsung tablet doodling workshop.
+
+Cards use concise original summaries and client-provided photos/logos, with no copied engagement counters or invented dates. Other community invitations remain in their existing locations.
+
+Collaboration cards now measure 200 px on desktop / 156 px on mobile, with full 188 px / 144 px image squares. Removed landscape letterboxing and adjusted crops for the confirmed subjects. They remain smaller than the project cards.
