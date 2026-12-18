@@ -14,7 +14,8 @@
     while(existing.length<copies){const clone=original.cloneNode(true);clone.classList.add('shelf-copy');clone.setAttribute('aria-hidden','true');if(shelf.classList.contains('media-loop'))clone.querySelectorAll('a').forEach(link=>link.tabIndex=-1);else clone.setAttribute('inert','');track.append(clone);existing.push(clone);}
     track.style.setProperty('--lap',lap+'px');track.style.setProperty('--duration',lap/Number(track.dataset.speed)+'s');
   }
-  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('in-view',entry.isIntersecting)),{rootMargin:'40px'});shelves.forEach(shelf=>observer.observe(shelf));}else shelves.forEach(shelf=>shelf.classList.add('in-view'));
+  function prepareImages(shelf){shelf.querySelectorAll('img[loading="lazy"]').forEach(image=>{image.loading='eager';});}
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.classList.toggle('in-view',entry.isIntersecting);if(entry.isIntersecting)prepareImages(entry.target);}),{rootMargin:'300px'});shelves.forEach(shelf=>observer.observe(shelf));}else shelves.forEach(shelf=>{shelf.classList.add('in-view');prepareImages(shelf);});
   shelves.forEach(measureShelf);
   if('ResizeObserver' in window){const resize=new ResizeObserver(entries=>entries.forEach(entry=>measureShelf(entry.target)));shelves.forEach(shelf=>resize.observe(shelf));}
   else{let frame=0;addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>shelves.forEach(measureShelf));},{passive:true});}

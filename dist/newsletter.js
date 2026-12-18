@@ -5,7 +5,7 @@
   dialog.id = 'dispatch-dialog'; dialog.className = 'dispatch-dialog';
   dialog.setAttribute('aria-labelledby', 'dispatch-title');
   dialog.innerHTML = `<button type="button" class="dispatch-close" aria-label="Close newsletter signup">×</button>
-    <div class="dispatch-illustration" aria-hidden="true"><div class="dispatch-mini-paper"><span>THE DOODLE DISPATCH</span><b>A little good mail.</b><i>✳ &nbsp; stories worth scribbling about</i><div></div></div><img src="assets/mascot-person.webp" alt="" width="660" height="900"></div>
+    <div class="dispatch-illustration" aria-hidden="true"><div class="dispatch-mini-paper"><span>THE DOODLE DISPATCH</span><b>A little good mail.</b><i><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/></svg> &nbsp; stories worth scribbling about</i><div></div></div><img src="assets/mascot-person.webp" alt="" width="660" height="900"></div>
     <div class="dispatch-copy"><span class="dispatch-eyebrow">FROM OUR SKETCHBOOK TO YOUR INBOX</span><h2 id="dispatch-title">A little more<br><em>imagination.</em></h2>
     <p>Your first newspaper, straight to your inbox. Studio stories, creative collaborations & a doodle break—then a fresh issue each month.</p>
     <a class="dispatch-preview" href="dispatch.html" target="_blank" rel="noopener noreferrer">Peek inside the first issue <span aria-hidden="true">↗</span></a>

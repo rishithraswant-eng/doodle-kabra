@@ -22,7 +22,7 @@
   emailLink.hidden=!contactEmail;
   if(contactEmail)emailLink.href='mailto:'+encodeURIComponent(contactEmail)+'?subject='+encodeURIComponent('Doodle Kabra — new project enquiry')+'&body='+encodeURIComponent(lastBrief);
  }
- copyButton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastBrief);copyButton.textContent='Brief copied ✓';}catch(_){status.textContent='Copy is unavailable in this browser. Your idea is still in the form; select and copy your message to keep a backup.';}});
+ copyButton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastBrief);copyButton.textContent='Brief copied.';}catch(_){status.textContent='Copy is unavailable in this browser. Your idea is still in the form; select and copy your message to keep a backup.';}});
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(!form.reportValidity())return;
   const fields=Object.fromEntries(new FormData(form));if(fields.website||!services[fields.project])return;

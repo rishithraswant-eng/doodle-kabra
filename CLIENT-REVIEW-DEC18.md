@@ -33,3 +33,13 @@ Replaced the homepage community block with three framed, full-card LinkedIn link
 Cards use concise original summaries and client-provided photos/logos, with no copied engagement counters or invented dates. Other community invitations remain in their existing locations.
 
 Collaboration cards now measure 200 px on desktop / 156 px on mobile, with full 188 px / 144 px image squares. Removed landscape letterboxing and adjusted crops for the confirmed subjects. They remain smaller than the project cards.
+
+## Final phone and tablet audit
+
+Checked Home, Our Work, Our Story, Let's Create and the Dispatch prototype at 320×568, 375×667, 390×844, 430×932, 768×1024, 820×1180, 1024×768, 1180×820 and 1440×900. All 45 layouts passed overflow, rendered-image, visible-heading clipping and page JavaScript error checks. Visually reviewed phone and tablet screenshots.
+
+Replaced remaining decorative heart, replay, Undo and newsletter sparkle glyphs with inline SVG drawings; replaced the copied-brief checkmark with plain confirmation text. Increased small touch targets, adjusted the tablet hero annotation to clear the pencil, and preload each looping row's images as it approaches the viewport to avoid delayed blank cards.
+
+`responsive-touch-check.cjs` passes at six phone/tablet sizes, including touch navigation, four pen types, width/colour/paper controls, ink in all four canvas corners, Undo/Clear, rotation preserving drawings, pause/resume, all six rounds and the combined PNG download, form validation and mocked failure/retry/success, FAQs and newsletter load-failure fallback. The full timed drawing/form regression also passed. Provider submissions were mocked; no real emails or subscriptions were sent.
+
+Environment: Microsoft Edge/Chromium with touch and device viewport emulation on Windows. Physical iPhone/iPad and Safari were not available; this is not a claim of physical-device Safari certification. External Instagram/LinkedIn playback, community destination availability and actual email inbox placement remain controlled by their providers/client setup.
